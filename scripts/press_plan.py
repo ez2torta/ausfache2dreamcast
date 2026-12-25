@@ -8,10 +8,13 @@
   press_plan.py vs1 | vs2     2P versus, controller 1 / controller 2 plan (P2 joins at character select)
   press_plan.py vs1h | vs2h   same, Murakumo vs Perfecti (P2's cursor starts on Perfecti)
   press_plan.py inputs        every control once, 60 frames apart
+  press_plan.py practice      1P practice mode, mashing with Start presses mixed in
+  press_plan.py join1 | join2 P1 plays arcade; P2 presses Start mid-match, both pick and fight
+  press_plan.py long <slot> <seed> <last frame>   1P arcade to the end, seeded mashing, Start accepts continues
   press_plan.py lose          1P arcade, then hands off: lose, continue screen, game over
 Frames were measured on ausfache legs: attract is up by 1500, character select by about 1750.
 """
-import sys
+import random, sys
 C, B, A, START, UP, DOWN, LEFT, RIGHT = (1 << i for i in range(8))
 SERVICE, TEST = 0x1000, 0x2000
 SLOTS = 14                                      # 13 characters + "?"
@@ -45,6 +48,30 @@ def vs(player, heavy=False):
     mash = [LEFT if player == 2 and b == RIGHT else RIGHT if player == 2 and b == LEFT else b for b in MASH]
     return p + [(2900 + 20 * i + 7 * player, mash[(i + 3 * player) % len(mash)]) for i in range(400)]
 
+def long(slot, seed, last):
+    rng = random.Random(seed)
+    p = play(slot)[:-600]
+    f = p[-1][0] + 200
+    while f < last:
+        if rng.random() < 0.08: p.append((f, START))
+        else: p.append((f, rng.choice([A, B, C, C, B | DOWN, C | DOWN, A | RIGHT, B | RIGHT, C | RIGHT,
+                                       B | LEFT, C | LEFT, RIGHT, UP | RIGHT, B | C])))
+        f += 14
+    return p
+
+def practice():
+    p = [(1500, START), (1700, START), (1860, A), (2030, DOWN), (2060, DOWN), (2100, A)]
+    p += [(f, A) for f in range(2220, 2900, 80)]                     # dummy pick, any prompts
+    return p + [(2960 + 20 * i, START if i % 40 == 39 else MASH[i % len(MASH)]) for i in range(200)]
+
+def join(player):
+    if player == 1:
+        p = play(0)
+        return [x for x in p if x[0] < 3400] + [(f, A) for f in range(3700, 4500, 110)] + \
+               [(4600 + 20 * i, MASH[i % len(MASH)]) for i in range(120)]
+    return [(3400, START), (3440, START)] + [(f, A) for f in range(3750, 4500, 110)] + \
+           [(4607 + 20 * i, MASH[(i + 5) % len(MASH)]) for i in range(120)]
+
 def inputs():
     keys = [A, B, C, UP, DOWN, LEFT, RIGHT, SERVICE, START]
     return [(1500 + 60 * i, k) for i, k in enumerate(keys)]
@@ -57,6 +84,9 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["assign"] and len(sys.argv) == 3: plan = assign(sys.argv[2])
     elif sys.argv[1:] in (["vs1"], ["vs2"], ["vs1h"], ["vs2h"]):
         plan = vs(int(sys.argv[1][2]), sys.argv[1].endswith("h"))
+    elif sys.argv[1:2] == ["long"] and len(sys.argv) == 5: plan = long(*map(int, sys.argv[2:]))
+    elif sys.argv[1:] == ["practice"]: plan = practice()
+    elif sys.argv[1:] in (["join1"], ["join2"]): plan = join(int(sys.argv[1][4]))
     elif sys.argv[1:] == ["inputs"]: plan = inputs()
     elif sys.argv[1:] == ["lose"]: plan = lose()
     elif sys.argv[1:] == ["gametest"]: plan = gametest()

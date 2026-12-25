@@ -121,6 +121,9 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
 - **Controller 2 build:** `docker/flycast-start-at2.patch` on `5a67c8d87` adds
   `FLYCAST_START_AT2` (controller 2 presses) and `JVSREPORT2` log lines. Built into
   `build-linux-p2/`; select it with `-e FLYCAST_BIN=/w/flycast4naomi2dreamcast/build-linux-p2/flycast`.
+  The same patch adds `FLYCAST_NO_SQWR=1`, which drops the `SQWR` lines (9 M in one long leg).
+- **Long legs:** `scripts/make_eeprom.py <saved.eeprom> captures/easy.eeprom 20=0 21=0`, then
+  `scripts/long_legs.sh <last frame> <slot>:<seed>...`. `LEG_EEPROM` starts a leg from that file.
 - **Scripted play:** `scripts/press_plan.py` writes the press lists, `scripts/roster_sweep.sh` runs
   the roster, `scripts/leg_summary.py <leg>...` prints DMAs and memory peaks. Add
   `-e LEG_FRAMES=<n>` (a multiple of `FLYCAST_SHOT_EVERY`) to stop a leg at a frame.

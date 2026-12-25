@@ -102,10 +102,8 @@ frame 3720 (`p2-roster<slot>`). The other `p2-char*` legs never reached a fight:
 
 - Every leg: one DMA site (`8c028898`), 2048-aligned sources and lengths, `SERIALPOKE` 0.
 - Worst main-RAM high `0xfa4120`: 376,544 B under 16 MiB. The kit's isoldr carve is 64 KB,
-  but the peak is a high-water of *content*; what the game reserves above it is unknown.
+  but the peak is a high-water of *content*; for what sits up there see §7.
 - VRAM high `0x786e80`, ARAM high `0x1ffff0`: under the caps in every leg.
-- Lead: the constant `0x8d000000` (the 16 MiB line) sits at `0x8c02ec2c` and `0x8c06a9c0` in
-  the boot blob; possibly the heap or stack top. Not verified.
 
 ## 6. Versus, loss and continue
 
@@ -117,6 +115,21 @@ frame 3720 (`p2-roster<slot>`). The other `p2-char*` legs never reached a fight:
 
 One DMA site, aligned reads, `SERIALPOKE` 0, ARAM high `0x1ffff0`, as before. The 1P
 Perfecti leg (`0xfa4120`) is still the worst main-RAM peak.
+
+## 7. Top of main RAM
+
+From the disassembly of the boot blob and the `SQWR` lines of legs `p2-roster12` and `p2-vs`:
+
+- **The heap ends at the 16 MiB line.** The init code at `0x8c06a92e` loads a start pointer from
+  `*(u32*)0x8c0bf9a8`, rounds it up to 32, and calls `0x8c02db14` with `(start, 0x8d000000 - start)`.
+  The top is one literal, at `0x8c06a9c0`. (The other `0x8d000000`, at `0x8c02ec2c`, is in an
+  address translator for the `0xe1000000` range.)
+- **The main-RAM peak is one buffer.** Store-queue writes start at `0x0cf80000` (16 MiB - 512 KB)
+  and run up without a break in either leg's range to `0x0cfa4120` and `0x0cf93c40`: exactly the
+  main-RAM high of each leg. It grows with what is on screen; probably the display-list
+  staging buffer. `0x0cf80000` is not a literal in the blob, so it is probably allocated.
+- **isoldr carve lead (Phase 3):** lowering the literal at `0x8c06a9c0` to `0x8cff0000` would give up
+  the top 64 KB, the carve senkosp uses. Not tested; free heap is not measured.
 
 ## Still open
 

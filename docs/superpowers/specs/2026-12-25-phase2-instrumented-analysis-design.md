@@ -66,9 +66,9 @@ anything scripting cannot reach).
 
 ## Risks
 
-- **Top of main RAM.** The worst peak leaves 376,544 B. If the game reserves up to the
-  16 MiB line, the isoldr carve needs a heap change. Decide in Phase 3 from the
-  allocator, starting at the two `0x8d000000` constants.
+- **Top of main RAM.** The game's heap ends at the 16 MiB line, set by one literal
+  (measurements §7). The isoldr carve needs that literal lowered by 64 KB; Phase 3 must
+  measure free heap first.
 - **Scripted play is shallow.** It presses at random; long matches, supers and late stages can
   peak higher. The open rows above exist for this.
 - **Emulator only.** Timing, cache behaviour and real GD access are unproven until Phase 5.

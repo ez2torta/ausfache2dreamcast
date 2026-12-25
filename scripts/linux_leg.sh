@@ -14,6 +14,7 @@ mkdir -p "$port/captures/$leg"
 home="$(mktemp -d)"; export HOME="$home" XDG_DATA_HOME="$home/data" XDG_CONFIG_HOME="$home/config"
 mkdir -p "$XDG_DATA_HOME/flycast" "$XDG_CONFIG_HOME/flycast"
 cp "$port/bios/naomi.zip" "$XDG_DATA_HOME/flycast/"
+[ -n "${LEG_EEPROM:-}" ] && cp "$port/$LEG_EEPROM" "$XDG_DATA_HOME/flycast/$(basename "$rom").eeprom"   # start from prepared settings
 export FLYCAST_HEADLESS=1 FLYCAST_CARTLOG="$log" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS="${LP_NUM_THREADS:-2}"
 export FLYCAST_SHOT="$port/captures/$leg/shot-%06u.png" FLYCAST_SHOT_EVERY="${FLYCAST_SHOT_EVERY:-600}"
 # keep every distinct EEPROM state the game saves: eeprom-<n>.bin

@@ -14,6 +14,61 @@ index 02d96365..9f115a2d 100644
  						JVS_OUT((inputs[0] & NAOMI_TEST_KEY) ? 0x80 : 0x00); // test, tilt1, tilt2, tilt3, unused, unused, unused, unused
  						LOGJVS("btns ");
  						for (int player = 0; player < buffer_in[cmdi + 1]; player++)
+diff --git a/core/hw/naomi/cartlog.cpp b/core/hw/naomi/cartlog.cpp
+index c435c56b..929af2ff 100644
+--- a/core/hw/naomi/cartlog.cpp
++++ b/core/hw/naomi/cartlog.cpp
+@@ -6,6 +6,12 @@
+ #include <cstdarg>
+ #include <cstdint>
+ 
++bool cartlog_sqwr()
++{
++	static const bool on = getenv("FLYCAST_NO_SQWR") == nullptr;
++	return on;
++}
++
+ bool cartlog_enabled()
+ {
+ 	static const bool on = getenv("FLYCAST_CARTLOG") != nullptr;
+diff --git a/core/hw/naomi/cartlog.h b/core/hw/naomi/cartlog.h
+index 7e31c757..31952c5f 100644
+--- a/core/hw/naomi/cartlog.h
++++ b/core/hw/naomi/cartlog.h
+@@ -3,6 +3,7 @@
+ #pragma once
+ void cartlog(const char *fmt, ...);
+ bool cartlog_enabled();
++bool cartlog_sqwr();	// false when FLYCAST_NO_SQWR is set: SQWR lines dominate long legs
+ // naomi.cpp — v4 measurement fixes (2026-08-04):
+ void cartlog_aram_rebaseline();   // re-snapshot ARAM baseline; call on AICA ARM reset assert
+ void cartlog_profiles_tick();     // periodic ARAM/VRAM profile sample; call once per vblank
+diff --git a/core/hw/sh4/sh4_mem.cpp b/core/hw/sh4/sh4_mem.cpp
+index 1abea0a7..2d80c60d 100644
+--- a/core/hw/sh4/sh4_mem.cpp
++++ b/core/hw/sh4/sh4_mem.cpp
+@@ -268,7 +268,7 @@ void WriteMemBlock_nommu_sq(u32 dst, const SQBuffer *src)
+ 		if ((pa >= 0x0cb80000 && pa < 0x0cb80040) ||
+ 			(pa >= 0x0c0cf240 && pa < 0x0c0cf260) ||
+ 			(pa >= 0x0cb54540 && pa < 0x0cb54580))
+-			cartlog("SQWR dst=%08x w0=%08x w1=%08x\n", dst,
++			if (cartlog_sqwr()) cartlog("SQWR dst=%08x w0=%08x w1=%08x\n", dst,
+ 					*(const u32 *)&src->data[0], *(const u32 *)&src->data[4]);
+ 	}
+ 	// destination address is 32-byte aligned
+diff --git a/core/hw/sh4/storeq.cpp b/core/hw/sh4/storeq.cpp
+index 7039186b..71ec4ef5 100644
+--- a/core/hw/sh4/storeq.cpp
++++ b/core/hw/sh4/storeq.cpp
+@@ -36,7 +36,7 @@ static inline void cartlog_sqband(u32 addr, u32 pc)
+ 	for (int i = 0; i < nseen; i++)
+ 		if (seen[i] == line) return;
+ 	if (nseen < 512) seen[nseen++] = line;
+-	cartlog("SQWR line=%08x pc=%08x\n", line, pc);
++	if (cartlog_sqwr()) cartlog("SQWR line=%08x pc=%08x\n", line, pc);
+ }
+ 
+ template<bool mmu_on>
 diff --git a/core/ui/gui.cpp b/core/ui/gui.cpp
 index 3ffb94d8..99c9a4f7 100644
 --- a/core/ui/gui.cpp

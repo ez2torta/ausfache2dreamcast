@@ -148,7 +148,23 @@ high `0x1ffff0` in all of them.
 | `p2-easy10-2` (stopped by us) | Blitztank, ARCADE EASY cleared: five stages, ending pack loaded (skipped by our Start presses) | 548 | `0x4e9ca0` | `0xf99b00` | `0x786e80` |
 | `p2-attract` | Attract to frame 39000 | 481 | `0x4bb4a0` | `0xf9745c` | `0x786e80` |
 
-New worst peaks: main RAM `0xfa54c0` (Perfecti, about 363 KB under 16 MiB), VRAM `0x792800`
+| `p2-normal10-2`, `p2-normal10-7` | Blitztank, NORMAL, stuck on stage 5 (Kanae) with unlimited continues; to frame 60000 | 999, 999 | `0x4764a0` | `0xf99b00` | `0x786e80` |
+| `p2-normal12-5` | Perfecti, NORMAL, stuck on Kanae; to frame 60000 | 967 | `0x4f2ca0` | `0xfa54c0` | `0x792800` |
+| `p2-cap10-1` (aided) | Blitztank, NORMAL cleared: final stage, ending, name entry | 450 | `0x4764a0` | `0xf99e40` | `0x786e80` |
+| `p2-cap12-1` (aided, partial figures) | Perfecti, NORMAL, stage 8 or later | 485 | `0x4f2ca0` | `0xfa3be0` | `0x792800` |
+| `p2-cap0-1` (aided, partial figures) | Akatsuki, NORMAL, stage 11 or later | 435 | `0x4b5ca0` | `0xfa9b00` | `0x786e80` |
+
+**Aided legs.** Random presses do not beat stage 5 on NORMAL, so these legs hold the CPU fighter at
+1 health (`FLYCAST_CAP`, `docker/flycast-start-at2.patch`). They prove what the late game loads and
+shows, not how it plays; fights are shorter than real ones, so their peaks are lower bounds.
+Fighter structures: `*(u32*)0x0c19630c` (P1) and `*(u32*)0x0c196e94` (P2); health at `+0x90`, its full
+value at `+0x94` (14400 for the five characters dumped).
+
+**NORMAL route** (Blitztank): ten stages, then the final stage. Stage 10 is Perfecti on `stg/12`; the final boss
+is Murakumo on `stg/10`, labelled FINAL STAGE on screen, then the ending pack, the "完" card and name entry.
+The order of the middle opponents depends on the character.
+
+New worst peaks: main RAM `0xfa9b00` (Akatsuki, about 345 KB under 16 MiB), VRAM `0x792800`
 (about 438 KB under 8 MB). `p2-boss10-2` and `p2-boss12-5` also show continues being accepted.
 
 ## Still open

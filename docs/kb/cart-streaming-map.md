@@ -15,15 +15,15 @@ that begins with the original path; the `content` column comes from the first pa
 |---|---|---|
 | `chr/*` (14) | 13 characters and `cmn` | 14 |
 | `demo/<chr>/1000` (13) | loaded after character select | 13 |
-| `demo/<chr>/000n` | probably story scenes; `per/0000` loads with the stage 5 match | `per/0000` |
-| `demo/cmn/*` | `0000` loads with the ending | `0000` |
+| `demo/<chr>/000n` | story scenes, loaded after the stage pack of certain matches | `tan` all, `aka` and `per` 0000-0001 |
+| `demo/cmn/*` | load with the ending: `0000` on EASY, `0001` on NORMAL | both |
 | `demo/<chr>/2000` (13) | endings: loads after the last win | `tan` |
-| `stg/00`-`stg/12` | stages | all but 00, 10 |
+| `stg/00`-`stg/12` | stages | all |
 | other `stg/*`, `eft`, `system` | screens, effects, common data | all |
-| `BGM` (24) | music | all but 0, 7, 15, 18 |
+| `BGM` (24) | music | all |
 
-Total: DATA 55/110, BGM 20/24. ARCADE NORMAL past stage 6, its boss and its ending are still
-uncaptured; legs `p2-normal*` are running for them.
+Total: DATA 64/110, BGM 24/24. All that is left is story scenes and endings of the characters whose
+full NORMAL run has not been captured; legs `p2-cap*` are running for them.
 
 Character codes confirmed by the 1P legs: `aka` Akatsuki, `myc` Mycale, `sai` Sai, `kan` Kanae,
 `fri` Fritz, `mar` Marilyn, `pow` Wei, `ano` Anonym, `sol` Elektrosoldat, `adl` Adler,
@@ -48,10 +48,12 @@ Every match stacks its packs from one fixed point, each rounded up to 2 KB:
 
 `end = 0x1e64a0 + P1 pack + P2 pack + stage pack` (main-RAM offsets)
 
-`scripts/match_load.py <leg>...` checks this against the captures: 65 matches agree, none differ
+`scripts/match_load.py <leg>...` checks this against the captures: 159 matches agree, none differ
 (arcade, versus, practice, attract, mirror matches). The worst of the 1,183 pairings and stages
 ends at `0x507ca0` (Adler mirror, stage 08), so match loads stay far below 16 MB whatever is
-picked. Story-scene packs load after the stage and are not in the formula.
+picked. Story-scene packs load after the stage
+(bound with the largest: `0x5154a0`). The NORMAL ending reloads the last match above the ending packs
+(bound: `0x5594a0`; seen once, `p2-cap10-1`).
 
 ## Kit parser and `cart-streaming-map.csv`
 

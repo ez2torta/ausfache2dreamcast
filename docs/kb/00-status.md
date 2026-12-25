@@ -77,7 +77,7 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 ## Next step
 
 Phase 2, remaining tasks: `docs/superpowers/plans/2026-12-25-phase2-instrumented-analysis.md`
-(late game, practice mode, device verdicts, cart registers in play, streaming map). The
+(remaining endings, device verdicts, cart registers in play, final streaming CSV). The
 spec next to it is a draft awaiting review. Phase 3 leads: the cart-read routine at
 `0x8c028400` takes GD-ROM FADs (`phase2-measurements.md` §3); the heap top is
 the literal at `0x8c06a9c0` (§7).

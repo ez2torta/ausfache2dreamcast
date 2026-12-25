@@ -70,7 +70,7 @@ index 7039186b..71ec4ef5 100644
  
  template<bool mmu_on>
 diff --git a/core/ui/gui.cpp b/core/ui/gui.cpp
-index 3ffb94d8..99c9a4f7 100644
+index 3ffb94d8..c4fcf130 100644
 --- a/core/ui/gui.cpp
 +++ b/core/ui/gui.cpp
 @@ -603,6 +603,15 @@ void gui_dumpFramebuffer(u32 frame)
@@ -89,3 +89,33 @@ index 3ffb94d8..99c9a4f7 100644
  	// FLYCAST_RAMDUMP=<file> + FLYCAST_RAMDUMP_AT=<frame>: write main RAM (0x0c000000..) at that frame (RAM-diff input probe)
  	static const char *ramDump = getenv("FLYCAST_RAMDUMP");
  	static const char *ramDumpAt = getenv("FLYCAST_RAMDUMP_AT");
+@@ -612,6 +621,29 @@ void gui_dumpFramebuffer(u32 frame)
+ 			fclose(df);
+ 			NOTICE_LOG(INPUT, "RAMDUMP: %s @%u", ramDump, frame);
+ 		}
++	// FLYCAST_RAMDUMPS=<prefix>:<first>:<step>:<last>: the same dump at several frames, to <prefix>.<frame>
++	static const char *ramDumps = getenv("FLYCAST_RAMDUMPS");
++	if (ramDumps != nullptr) {
++		char pre[512]; u32 a = 0, st = 1, b = 0;
++		if (sscanf(ramDumps, "%511[^:]:%u:%u:%u", pre, &a, &st, &b) == 4 && st != 0
++				&& frame >= a && frame <= b && (frame - a) % st == 0)
++			if (FILE *df = fopen((std::string(pre) + "." + std::to_string(frame)).c_str(), "wb")) {
++				fwrite(&mem_b[0], 1, 16 * 1024 * 1024, df);
++				fclose(df);
++			}
++	}
++	// FLYCAST_CAP=<ptr phys hex>:<offset hex>:<max hex>[,...]: test aid that CHANGES THE GAME: every frame,
++	// follow the pointer at that main-RAM address and lower the u32 at +offset to max, only while it looks like
++	// a health field (next word = its full value, 5000-50000, and not below it). Wins scripted fights.
++	static const char *cap = getenv("FLYCAST_CAP");
++	for (const char *p = cap; p != nullptr; p = strchr(p, ',') ? strchr(p, ',') + 1 : nullptr) {
++		u32 pa, off, mx;
++		if (sscanf(p, "%x:%x:%x", &pa, &off, &mx) != 3) break;
++		u32 at = *(u32 *)&mem_b[pa & (RAM_SIZE - 1) & ~3u];
++		if ((at >> 24) != 0x8c || (at & 3) != 0) continue;
++		u32 *v = (u32 *)&mem_b[(at + off) & (RAM_SIZE - 1) & ~3u];
++		if (v[1] >= 5000 && v[1] <= 50000 && v[0] <= v[1] && v[0] > mx) v[0] = mx;
++	}
+ 	// FLYCAST_PEEK=<phys hex>[,<phys hex>...]: log each main-RAM word whenever its value changes, per frame
+ 	static const char *peek = getenv("FLYCAST_PEEK");
+ 	static u32 peekLast[8]; static bool peekInit[8];

@@ -32,7 +32,8 @@ generates timed presses, so legs repeat without a player.
 - At most three legs at once on the 7 GB host.
 - Register watches need the interpreter; everything else runs on the dynarec.
 - **Fork change:** `docker/flycast-start-at2.patch` adds scripted controller 2 input and a P2
-  JVS log line. Test input and logging only; no change to emulation. Only the 2P legs use it.
+  JVS log line. Later it also got `FLYCAST_RAMDUMPS` and `FLYCAST_CAP`, which lowers a fighter's health and so changes
+  the game; only the legs marked "aided" in the measurements use it.
 
 Rejected: operator-played legs, as in senkosp (slower, not repeatable; still the fallback for
 anything scripting cannot reach).
@@ -47,8 +48,8 @@ anything scripting cannot reach).
 | Roster, 1P, all 13 characters | done: §5 |
 | P1 input map; settings byte map | done: `input-map.md` |
 | P2 inputs; 2P versus | done: `input-map.md`; measurements §6, two pairings |
-| Loss, continue, game over | done: §6; accepting the continue is not covered |
-| Later stages, boss, ending; every stage background | open |
+| Loss, continue, game over | done: §6; continues accepted: §8 |
+| Later stages, boss, ending; every stage background | done with a health-capped CPU: §8; other characters' endings running |
 | Practice mode; mid-match join by P2 | done: §6 |
 | `0x34` / ROM_OFFSETH reads during play and in the test menu | open |
 | RTC, watchdog, serial verdicts (`FLYCAST_HWLOG`), play and test menu | open; `SERIALPOKE` is 0 so far |

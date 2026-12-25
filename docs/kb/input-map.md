@@ -19,7 +19,8 @@ changed exactly one bit.
 - Test works: leg `p2-gametest` opened the system menu with it.
 - The emulator also reports buttons 4-6 (`0x0040`, `0x0020`, `0x0010`); the cabinet has
   only three. Whether the game reads them is not checked.
-- P2 is not measured.
+- P2 (leg `p2-inputs2`, `JVSREPORT2`): A, B, C, the four directions, Service and Start give the
+  same bits in the P2 word.
 
 ## Test menu
 

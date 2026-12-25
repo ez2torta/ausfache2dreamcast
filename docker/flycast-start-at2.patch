@@ -1,0 +1,36 @@
+diff --git a/core/hw/maple/maple_jvs.cpp b/core/hw/maple/maple_jvs.cpp
+index 02d96365..9f115a2d 100644
+--- a/core/hw/maple/maple_jvs.cpp
++++ b/core/hw/maple/maple_jvs.cpp
+@@ -2240,6 +2240,11 @@ u32 jvs_io_board::handle_jvs_message(const u8 *buffer_in, u32 length_in, u8 *buf
+ 						u32 inputs[4];
+ 						read_digital_in(buttons, inputs);
+ 						cartlog("JVSREPORT buttons=%04x\n", inputs[0] & 0xffff);   // P1 JVS digital word
++						static u32 lastP2 = 0;	// P2 digital word, on change only
++						if ((inputs[1] & 0xffff) != lastP2) {
++							lastP2 = inputs[1] & 0xffff;
++							cartlog("JVSREPORT2 buttons=%04x\n", lastP2);
++						}
+ 						JVS_OUT((inputs[0] & NAOMI_TEST_KEY) ? 0x80 : 0x00); // test, tilt1, tilt2, tilt3, unused, unused, unused, unused
+ 						LOGJVS("btns ");
+ 						for (int player = 0; player < buffer_in[cmdi + 1]; player++)
+diff --git a/core/ui/gui.cpp b/core/ui/gui.cpp
+index 3ffb94d8..99c9a4f7 100644
+--- a/core/ui/gui.cpp
++++ b/core/ui/gui.cpp
+@@ -603,6 +603,15 @@ void gui_dumpFramebuffer(u32 frame)
+ 		if (m & 0x10000) lt[0] = down ? 0xffff : 0;
+ 		if (m & 0x20000) rt[0] = down ? 0xffff : 0;
+ 	}
++	// FLYCAST_START_AT2: same syntax for controller 2, buttons only (no triggers)
++	static const char *startAt2 = getenv("FLYCAST_START_AT2");
++	for (const char *p = startAt2; p != nullptr; p = strchr(p, ',') ? strchr(p, ',') + 1 : nullptr) {
++		u32 n = (u32)atoi(p);
++		const char *c = strpbrk(p, ":,");
++		u32 m = c != nullptr && *c == ':' ? (u32)strtoul(c + 1, nullptr, 16) : DC_BTN_START;
++		if (frame == n) kcode[1] &= ~(m & 0xffff);
++		else if (frame == n + 10) kcode[1] |= m & 0xffff;
++	}
+ 	// FLYCAST_RAMDUMP=<file> + FLYCAST_RAMDUMP_AT=<frame>: write main RAM (0x0c000000..) at that frame (RAM-diff input probe)
+ 	static const char *ramDump = getenv("FLYCAST_RAMDUMP");
+ 	static const char *ramDumpAt = getenv("FLYCAST_RAMDUMP_AT");

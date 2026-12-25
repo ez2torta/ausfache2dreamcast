@@ -76,7 +76,48 @@ emulated seconds; the host ran below real time). Title, live demo fight and rank
 - ARAM: content high `0x1ffff0`, no content above 2 MiB (the rest is fill).
 - `SERIALPOKE`: 0.
 
+## 5. Roster sweep (1P arcade, stage 1)
+
+All 13 characters fought, plus the `?` slot (random; it gave Blitztank). Scripted legs
+(`scripts/roster_sweep.sh`), figures from `scripts/leg_summary.py`, each checked on a
+screenshot. Slots 0-3 and 5 are the 110 s legs `p2-char0/2/3`, `p2-try1/5`; the rest ran to
+frame 3720 (`p2-roster<slot>`). The other `p2-char*` legs never reached a fight: do not use them.
+
+| Slot | Character | DMAs | Highest DMA end | Main-RAM high |
+|---|---|---|---|---|
+| 0 | Akatsuki | 61 | `0x48d4a0` | `0xf93f80` |
+| 1 | Mycale | 61 | `0x4c14a0` | `0xf96820` |
+| 2 | Sai | 60 | `0x47dca0` | `0xf96f60` |
+| 3 | Kanae | 60 | `0x45c4a0` | `0xf97f80` |
+| 4 | Fritz | 62 | `0x4504a0` | `0xf95700` |
+| 5 | Marilyn | 59 | `0x4614a0` | `0xf95460` |
+| 6 | Wei | 63 | `0x488ca0` | `0xf97be0` |
+| 7 | Anonym | 62 | `0x43f4a0` | `0xf947e0` |
+| 8 | Elektrosoldat | 63 | `0x489ca0` | `0xf92fa0` |
+| 9 | Adler | 63 | `0x4deca0` | `0xf977e0` |
+| 10 | Blitztank | 62 | `0x44dca0` | `0xf94e20` |
+| 11 | Murakumo | 62 | `0x4794a0` | `0xf9b360` |
+| 12 | Perfecti | 63 | `0x4ca4a0` | `0xfa4120` |
+| 13 | `?` (Blitztank) | 62 | `0x44dca0` | `0xf99b00` |
+
+- Every leg: one DMA site (`8c028898`), 2048-aligned sources and lengths, `SERIALPOKE` 0.
+- Worst main-RAM high `0xfa4120`: 376,544 B under 16 MiB. The kit's isoldr carve is 64 KB,
+  but the peak is a high-water of *content*; what the game reserves above it is unknown.
+- VRAM high `0x786e80`, ARAM high `0x1ffff0`: under the caps in every leg.
+- Lead: the constant `0x8d000000` (the 16 MiB line) sits at `0x8c02ec2c` and `0x8c06a9c0` in
+  the boot blob; possibly the heap or stack top. Not verified.
+
+## 6. Versus, loss and continue
+
+| Leg | Scene | DMAs | Highest DMA end | Main-RAM high | VRAM high |
+|---|---|---|---|---|---|
+| `p2-vs` | Akatsuki mirror match, to frame 5400 | 78 | `0x4594a0` | `0xf93c40` | `0x776680` |
+| `p2-vs-heavy` | Murakumo vs Perfecti, to frame 4200 | 63 | `0x46f4a0` | `0xf9adc0` | `0x776680` |
+| `p2-lose` | 1P loses two rounds, CONTINUE countdown, GAME OVER, ranking; to frame 9600 | 139 | `0x48d4a0` | `0xf9bb80` | `0x786e80` |
+
+One DMA site, aligned reads, `SERIALPOKE` 0, ARAM high `0x1ffff0`, as before. The 1P
+Perfecti leg (`0xfa4120`) is still the worst main-RAM peak.
+
 ## Still open
 
-- Real play: roster, 2P, continue, test menu.
-- Input map; serial/RTC verdicts; top-of-RAM headroom for the isoldr carve.
+- See the coverage table in `../superpowers/specs/2026-12-25-phase2-instrumented-analysis-design.md`.

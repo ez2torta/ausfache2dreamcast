@@ -31,7 +31,7 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 ## Phases
 
 1. **Foundation — DONE 2026-11-02** (KB, tooling records, `.dat`, boot verification)
-2. Instrumented analysis (streaming/input/memory truth; the M4 questions) — **IN PROGRESS**: M4 questions answered 2026-12-25; play legs, input map and device verdicts open
+2. Instrumented analysis (streaming/input/memory truth; the M4 questions) — **IN PROGRESS**: 2026-12-25: M4 questions, 13-character roster, versus, loss/continue, inputs and settings map done; late game, practice and device verdicts open
 3. Reverse engineering (touchpoint addresses + patch plan)
 4. Conversion (loader + shim + patch table → bootable GDI, on the kit: `../naomi-dc-port-kit` as a submodule at `kit/`, `v0.1.0`)
 5. Real-hardware testing & fit (operator + tester legs)
@@ -76,7 +76,8 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 
 ## Next step
 
-Phase 2, continued: write its spec and plan (playbook cadence), then the
-play legs (roster, 2P, continue, test menu), the input map, serial/RTC verdicts and
-top-of-RAM headroom. Phase 3 already has a strong lead: the cart-read routine at
-`0x8c028400` takes GD-ROM FADs (`phase2-measurements.md` §3).
+Phase 2, remaining tasks: `docs/superpowers/plans/2026-12-25-phase2-instrumented-analysis.md`
+(late game, practice mode, device verdicts, cart registers in play, streaming map). The
+spec next to it is a draft awaiting review. Phase 3 leads: the cart-read routine at
+`0x8c028400` takes GD-ROM FADs (`phase2-measurements.md` §3); `0x8d000000` at
+`0x8c02ec2c` and `0x8c06a9c0` (§5).

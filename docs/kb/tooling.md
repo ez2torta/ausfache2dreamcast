@@ -118,6 +118,12 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
 - **Legs:** `docker/run.sh --memory 1200m --cpus 3 -- scripts/linux_leg.sh <leg> <seconds> [rom] [flycast args]`.
   Private data dir per leg (fresh EEPROM), so legs can run in parallel. Watches need
   the interpreter: `-config config:Dynarec.Enabled=no`.
+- **Controller 2 build:** `docker/flycast-start-at2.patch` on `5a67c8d87` adds
+  `FLYCAST_START_AT2` (controller 2 presses) and `JVSREPORT2` log lines. Built into
+  `build-linux-p2/`; select it with `-e FLYCAST_BIN=/w/flycast4naomi2dreamcast/build-linux-p2/flycast`.
+- **Scripted play:** `scripts/press_plan.py` writes the press lists, `scripts/roster_sweep.sh` runs
+  the roster, `scripts/leg_summary.py <leg>...` prints DMAs and memory peaks. Add
+  `-e LEG_FRAMES=<n>` (a multiple of `FLYCAST_SHOT_EVERY`) to stop a leg at a frame.
 - **BIOS:** this host's `naomi.zip` md5 is `526eda1e2a7920c92c88178789d71d84`, not the
   one recorded above; `epr-21576h.ic27` has CRC `d4895685`, as the fork's table expects.
 - **Checks:** `ausfache.dat` rebuilt here has the md5 recorded above; the kit's

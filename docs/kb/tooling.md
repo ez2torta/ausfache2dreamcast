@@ -169,4 +169,5 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
   needs the fork patch in `docker/flycast-start-at2.patch`, which now also takes framebuffer dumps before the first 3D frame.
 - **Sound and clock logging** (same fork patch, used by `../rhythm_tengoku_dc`): `FLYCAST_KEYLOG=1` logs every note start, `FLYCAST_TICKS=<addr>,...` main-RAM words at
   every vblank, both with emulated time; `FLYCAST_SPGLOAD=<old>:<new>` replaces a video timing the game programs.
+  `FLYCAST_PCMOUT=<file>` writes the mixed sound (raw 44.1 kHz stereo).
 - **Quick disassembly:** `docker/run.sh -- python3 scripts/sh4dis.py 8c0287a2-8c028804`.

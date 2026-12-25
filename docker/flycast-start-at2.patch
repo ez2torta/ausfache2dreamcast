@@ -1,3 +1,20 @@
+diff --git a/core/audio/audiostream.cpp b/core/audio/audiostream.cpp
+index 120cd881..2a44bbcf 100644
+--- a/core/audio/audiostream.cpp
++++ b/core/audio/audiostream.cpp
+@@ -50,6 +50,12 @@ AudioBackend *AudioBackend::getBackend(const std::string& slug)
+ 
+ void WriteSample(s16 r, s16 l)
+ {
++	// FLYCAST_PCMOUT=<file>: the mixed sound as raw 44.1 kHz stereo, left first, whatever the audio backend
++	static FILE *pcmout = getenv("FLYCAST_PCMOUT") ? fopen(getenv("FLYCAST_PCMOUT"), "wb") : nullptr;
++	if (pcmout != nullptr) {
++		const s16 lr[2] = { l, r };
++		fwrite(lr, sizeof(lr), 1, pcmout);
++	}
+ 	Buffer[writePtr].r = r * config::AudioVolume.dbPower();
+ 	Buffer[writePtr].l = l * config::AudioVolume.dbPower();
+ 
 diff --git a/core/hw/aica/sgc_if.cpp b/core/hw/aica/sgc_if.cpp
 index 9771330d..e6b1462f 100755
 --- a/core/hw/aica/sgc_if.cpp

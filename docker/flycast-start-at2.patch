@@ -1,3 +1,28 @@
+diff --git a/core/hw/aica/sgc_if.cpp b/core/hw/aica/sgc_if.cpp
+index 9771330d..e6b1462f 100755
+--- a/core/hw/aica/sgc_if.cpp
++++ b/core/hw/aica/sgc_if.cpp
+@@ -27,6 +27,8 @@
+ #include "hw/gdrom/gdrom_if.h"
+ #include "cfg/option.h"
+ #include "serialize.h"
++#include "hw/naomi/cartlog.h"
++#include "hw/sh4/sh4_sched.h"
+ 
+ #include <algorithm>
+ #include <cmath>
+@@ -746,6 +748,11 @@ struct ChannelEx
+ 			return;
+ 
+ 		enable();
++		// FLYCAST_KEYLOG=1: every note start with its emulated time in SH4 cycles (200 MHz)
++		static const bool keylog = getenv("FLYCAST_KEYLOG") != nullptr;
++		if (keylog)
++			cartlog("KEYON t=%llu ch=%d sa=%06x oct=%d fns=%d\n", (unsigned long long)sh4_sched_now64(), ChannelNumber,
++					(ccd->SA_hi << 16) | ccd->SA_low, (int)ccd->OCT, (int)ccd->FNS);
+ 
+ 		// reset AEG
+ 		SetAegState(EG_Attack);
 diff --git a/core/hw/maple/maple_jvs.cpp b/core/hw/maple/maple_jvs.cpp
 index 02d96365..9f115a2d 100644
 --- a/core/hw/maple/maple_jvs.cpp
@@ -75,6 +100,52 @@ index 7e31c757..31952c5f 100644
  // naomi.cpp — v4 measurement fixes (2026-08-04):
  void cartlog_aram_rebaseline();   // re-snapshot ARAM baseline; call on AICA ARM reset assert
  void cartlog_profiles_tick();     // periodic ARAM/VRAM profile sample; call once per vblank
+diff --git a/core/hw/pvr/pvr_regs.cpp b/core/hw/pvr/pvr_regs.cpp
+index bb6d9d69..11ff089e 100644
+--- a/core/hw/pvr/pvr_regs.cpp
++++ b/core/hw/pvr/pvr_regs.cpp
+@@ -276,6 +276,12 @@ void pvr_WriteReg(u32 paddr,u32 data)
+ 	
+ 	case SPG_CONTROL_addr:
+ 	case SPG_LOAD_addr:
++		// FLYCAST_SPGLOAD=<old hex>:<new hex>: program another line/clock count than the game asked for (refresh-rate tests)
++		if (static const char *sw = getenv("FLYCAST_SPGLOAD"); sw != nullptr && addr == SPG_LOAD_addr) {
++			u32 from = 0, to = 0;
++			if (sscanf(sw, "%x:%x", &from, &to) == 2 && data == from)
++				data = to;
++		}
+ 		if (PvrReg(addr, u32) != data)
+ 		{
+ 			NOTICE_LOG(PVR, "CLEO-SPG write %s = %08x (was %08x) pc=%08x pr=%08x", regName(paddr), data, PvrReg(addr, u32), p_sh4rcb->cntx.pc, p_sh4rcb->cntx.pr);
+diff --git a/core/hw/pvr/spg.cpp b/core/hw/pvr/spg.cpp
+index 90948c69..890a0f72 100755
+--- a/core/hw/pvr/spg.cpp
++++ b/core/hw/pvr/spg.cpp
+@@ -7,6 +7,9 @@
+ #include "network/ggpo.h"
+ #include "hw/pvr/Renderer_if.h"
+ #include "hw/naomi/cartlog.h"
++#include "hw/sh4/sh4_mem.h"
++#include <cstdlib>
++#include <cstring>
+ #include "stdclass.h"
+ #include <array>
+ 
+@@ -165,6 +168,14 @@ static int spg_line_sched(int tag, int cycles, int jitter, void *arg)
+ 
+ 			rend_vblank();
+ 			cartlog_profiles_tick();   // Cleopatra v4: periodic ARAM/VRAM sample (naomi.cpp)
++			// FLYCAST_TICKS=<phys hex>[,<phys hex>...]: those main-RAM words at every vblank, with the emulated time in SH4 cycles
++			static const char *ticks = getenv("FLYCAST_TICKS");
++			if (ticks != nullptr) {
++				char line[256]; int n = snprintf(line, sizeof(line), "TICK t=%llu", (unsigned long long)sh4_sched_now64());
++				for (const char *p = ticks; p != nullptr && n < 230; p = strchr(p, ',') ? strchr(p, ',') + 1 : nullptr)
++					n += snprintf(line + n, sizeof(line) - n, " %08x", *(u32 *)&mem_b[(u32)strtoul(p, nullptr, 16) & (RAM_SIZE - 1) & ~3u]);
++				cartlog("%s\n", line);
++			}
+ 			cartlog_fpstat_vblank();   // Phase 7 T15: FPSTAT line every 60 vblanks
+ 
+ 			u64 now = getTimeMs();
 diff --git a/core/hw/sh4/sh4_mem.cpp b/core/hw/sh4/sh4_mem.cpp
 index 1abea0a7..2d80c60d 100644
 --- a/core/hw/sh4/sh4_mem.cpp

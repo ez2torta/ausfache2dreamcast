@@ -124,6 +124,7 @@ presses Start in the menu.
 | `g15-attract`, 9,000 | Demo loop; first 101 of 122 reads equal `dc-attract`, then another demo fight, as between earlier images |
 | `g15-full12`, Perfecti, 33,000 | Health-capped like the earlier runs. Beat Murakumo, ending pack `demo/per/2000`, new record; 625 reads |
 | `g15-full9`, Adler, 33,000 | Same, `demo/adl/2000`; 640 reads |
-| `g15-full0`, Akatsuki, 33,000 | Reached Murakumo, fight not finished when the leg ended; 606 reads. Longer repeat: `g15-full0b` |
+| `g15-full0`, Akatsuki, 33,000 | Reached Murakumo, fight not finished when the leg ended; 606 reads |
+| `g15-full0b`, Akatsuki, 36,000 | Same disc and presses, longer: beat Murakumo, ending pack `demo/aka/2000`, new record; 679 reads |
 
 No shim error or loader halt in any leg of the set.

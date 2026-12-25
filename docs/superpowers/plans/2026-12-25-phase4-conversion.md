@@ -9,6 +9,6 @@ Spec: `../specs/2026-12-25-phase4-conversion-design.md`.
 - [x] **5. Patch table.** `scripts/build_patch_table.py`, `scripts/test_patch_table.py` (its exempt list replaces `maple_allowlist.py`).
 - [x] **6. Loader without menu; CDI; first boot (M1).**
 - [x] **7. Attract and stream comparison (M2).**
-- [ ] **8. Play: pad, stick, two ports (M3).**
+- [x] **8. Play: pad, stick, two ports (M3).** Emulator only: `phase4-conversion.md`, "Full test set".
 - [x] **9. Pre-game menu (M4).** Port-owned text menu instead of a kit change: `phase4-conversion.md`, "Pre-game menu".
 - [ ] **10. Audit; GDI if the donor is supplied (M5).**

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Up to three long scripted 1P arcade legs at once. Usage: scripts/long_legs.sh <last frame> <slot>:<seed>...
+# Up to three long scripted 1P arcade legs at once, rendered at 240 lines to go easy on the CPU. Usage: scripts/long_legs.sh <last frame> <slot>:<seed>...
+# A leg still short of the last frame when its time cap hits is reported as STOPPED BEFORE.
 # Needs captures/easy.eeprom (scripts/make_eeprom.py) and the build-linux-p2 fork build.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -10,7 +11,7 @@ for x in "$@"; do
   docker/run.sh --memory 900m --cpus 2.5 -e FLYCAST_BIN=/w/flycast4naomi2dreamcast/build-linux-p2/flycast \
     -e FLYCAST_NO_SQWR=1 -e LEG_EEPROM=captures/easy.eeprom -e LEG_FRAMES="$last" -e FLYCAST_SHOT_EVERY=300 \
     -e FLYCAST_START_AT="$(python3 scripts/press_plan.py long "$slot" "$seed" "$last")" -- \
-    scripts/linux_leg.sh "p2-long$slot-$seed" 900 </dev/null &
+    scripts/linux_leg.sh "p2-${LONG_NAME:-long}$slot-$seed" $((last / 15 + 120)) roms/ausfache.zip -config config:rend.Resolution=240 </dev/null &
   n=$((n+1))
 done
 while [ "$n" -gt 0 ]; do wait -n || fail=1; n=$((n-1)); done

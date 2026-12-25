@@ -49,7 +49,7 @@ anything scripting cannot reach).
 | P2 inputs; 2P versus | done: `input-map.md`; measurements §6, two pairings |
 | Loss, continue, game over | done: §6; accepting the continue is not covered |
 | Later stages, boss, ending; every stage background | open |
-| Practice mode; mid-match join by P2 | open |
+| Practice mode; mid-match join by P2 | done: §6 |
 | `0x34` / ROM_OFFSETH reads during play and in the test menu | open |
 | RTC, watchdog, serial verdicts (`FLYCAST_HWLOG`), play and test menu | open; `SERIALPOKE` is 0 so far |
 | Merged streaming map as CSV (kit `parse_cartlog.py`) | open |

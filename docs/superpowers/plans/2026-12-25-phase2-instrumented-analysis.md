@@ -20,7 +20,7 @@ repo root; setup in `docs/kb/tooling.md` §Linux dev container. Raw legs stay in
 - [ ] **3. Late game.** Set difficulty 1 and one CPU round through a prepared EEPROM, then a
   long scripted leg. Record each stage reached. If mashing cannot get far, ask the operator
   to play one full run.
-- [ ] **4. Practice mode, and P2 joining mid-match.**
+- [x] **4. Practice mode, and P2 joining mid-match.**
 - [ ] **5. Device verdicts.** `FLYCAST_HWLOG=1` on the interpreter, in a fight and in the test
   menu; list the RTC, SCIF and watchdog addresses with their PCs.
 - [ ] **6. Cart registers beyond attract.** The `FLYCAST_RDWATCH`/`FLYCAST_WRWATCH` pair of

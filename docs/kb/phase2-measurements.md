@@ -105,13 +105,15 @@ frame 3720 (`p2-roster<slot>`). The other `p2-char*` legs never reached a fight:
   but the peak is a high-water of *content*; for what sits up there see §7.
 - VRAM high `0x786e80`, ARAM high `0x1ffff0`: under the caps in every leg.
 
-## 6. Versus, loss and continue
+## 6. Versus, loss, practice and mid-match join
 
 | Leg | Scene | DMAs | Highest DMA end | Main-RAM high | VRAM high |
 |---|---|---|---|---|---|
 | `p2-vs` | Akatsuki mirror match, to frame 5400 | 78 | `0x4594a0` | `0xf93c40` | `0x776680` |
 | `p2-vs-heavy` | Murakumo vs Perfecti, to frame 4200 | 63 | `0x46f4a0` | `0xf9adc0` | `0x776680` |
 | `p2-lose` | 1P loses two rounds, CONTINUE countdown, GAME OVER, ranking; to frame 9600 | 139 | `0x48d4a0` | `0xf9bb80` | `0x786e80` |
+| `p2-practice` | Practice mode, Akatsuki, to frame 5400 | 79 | `0x4694a0` | `0xf939c0` | `0x786e80` |
+| `p2-join` | P2 joins during a 1P match, new character select, versus; to frame 6000 | 104 | `0x4944a0` | `0xf9ce00` | `0x786e80` |
 
 One DMA site, aligned reads, `SERIALPOKE` 0, ARAM high `0x1ffff0`, as before. The 1P
 Perfecti leg (`0xfa4120`) is still the worst main-RAM peak.

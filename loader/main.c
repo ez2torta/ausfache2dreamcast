@@ -44,6 +44,8 @@ static void halt(const char *s) {
     for (;;) thd_sleep(1000);
 }
 
+#include "bootdebug.h"
+
 static void apply_patches(uint8 *img) {
     for (unsigned i = 0; i < N_PATCHES_MAIN; i++) {
         const patch_t *p = &ausfache_patches_main[i];
@@ -61,6 +63,7 @@ int main(void) {
     vid_clear(0, 0, 40);
     say("AKATSUKI BLITZKAMPF AUSF. ACHSE");
     say("loading...");
+    debug_hello();
 
     uint8 *img = (uint8 *)STAGING_ADDR;
     const uint32 secs = MAIN_LEN / 2048;
@@ -68,6 +71,7 @@ int main(void) {
     for (uint32 n = 0; n < secs; n += 64)
         if (cdrom_read_sectors(img + n * 2048, CART_FAD + n, 64) != ERR_OK) halt("DISC READ FAILED");
     if (memcmp(img, "NAOMI", 5)) halt("GAME IMAGE NOT FOUND ON DISC");
+    STEP("4 GAME PROGRAM READ");
 
     /* The game will read through the shim's raw ATA driver: prove it on the last sector now. */
     static uint8 raw[2048] __attribute__((aligned(32)));
@@ -81,8 +85,10 @@ int main(void) {
         halt(m);
     }
     if (memcmp(raw, img + (secs - 1) * 2048, 2048)) halt("RAW DISC READ MISMATCH");
+    STEP("5 RAW DRIVE READ OK");
 
     apply_patches(img);
+    STEP("6 %u PATCHES APPLIED", (unsigned)N_PATCHES_MAIN);
 
     /* Shim window: code, then zeros for .bss, register mirrors, state and stack. Zeroed state means:
      * raw ATA backend, no cart DMA outstanding. The menu then fills in settings and button layouts. */
@@ -112,6 +118,9 @@ int main(void) {
     rec[n][0] = rec[n][1] = rec[n][2] = 0;
     memcpy((void *)HANDOFF_SCRATCH, (void *)handoff, (uint32)(handoff_end - (uint8 *)handoff));
     dbglog(DBG_INFO, "LOADER: %u patches, shim %lu bytes, starting game\n", (unsigned)N_PATCHES_MAIN, (unsigned long)len);
+
+    STEP("7 READY: NEXT THE LOADER HANDS OVER TO THE GAME");
+    debug_hold();
 
     /* the stub reads through P2 and then invalidates the caches: write everything back first */
     dcache_purge_range(STAGING_ADDR, STAGE_ZERO + SRAM_TWIN_LEN - STAGING_ADDR);

@@ -76,6 +76,9 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 
 ## Next step
 
+**First console report (2026-12-25): the disc does not start** (openMenu 1.7.3 + GDEMU clone); cause unknown. Check discs, debug
+builds and suspects: `console-boot.md`. Waiting for what the operator sees with them.
+
 Phase 4, `docs/superpowers/plans/2026-12-25-phase4-conversion.md`: finish the Dreamcast toolchain image, then the shim
 address map and the first bootable CDI. **No disc image exists yet.** The hook points are in `boot-binary.md` §10.
 The operator can review the draft Phase 4 spec next to the plan, and must supply `[GDI] Dolphin Blue.7z` if a GDI is

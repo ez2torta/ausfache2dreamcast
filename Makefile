@@ -9,6 +9,10 @@ $(if $(DAT),,$(error scripts/port_def.py: DAT missing (git submodule update --in
 ifeq ($(SERIAL),1)
 DEFS += -DSHIM_SERIAL=1 -DLOADER_SERIAL=1
 endif
+# BOOT_DEBUG=1: every loader step on screen, coloured blocks at the top while the game starts (loader/bootdebug.h)
+ifeq ($(BOOT_DEBUG),1)
+DEFS += -DBOOT_DEBUG=1 -DSHIM_HUD=1
+endif
 ifeq ($(TRACE),1)
 DEFS += -DSHIM_TRACE=1
 endif

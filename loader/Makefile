@@ -10,4 +10,4 @@ include $(KIT)/loader/rules.mk
 main.o: ../build/patch_table.h ../shims/include/shim_iface.h
 ../build/patch_table.h: ../scripts/reloc_patchset.json ../scripts/port_def.py ../shims/src/mtramp.S
 textmenu.o: textmenu.h textmenu_core.h ../shims/src/layouts.h ../shims/include/shim_iface.h
-main.o: textmenu.h
+main.o: textmenu.h bootdebug.h

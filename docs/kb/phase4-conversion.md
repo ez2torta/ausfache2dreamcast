@@ -122,3 +122,8 @@ presses Start in the menu.
 | `g15-stick`, 4,200 | Emulated arcade stick (`input:device1=4`): A confirms and attacks (unused on the pad's default layout), stage 1 fight. First test of the stick path |
 | `g15-comp`, `g15-vga`, 900 | `FB_R_CTRL`, `FB_R_SIZE`, `SPG_CONTROL` and `SPG_LOAD` equal the table in "Video on TV cables" for each cable |
 | `g15-attract`, 9,000 | Demo loop; first 101 of 122 reads equal `dc-attract`, then another demo fight, as between earlier images |
+| `g15-full12`, Perfecti, 33,000 | Health-capped like the earlier runs. Beat Murakumo, ending pack `demo/per/2000`, new record; 625 reads |
+| `g15-full9`, Adler, 33,000 | Same, `demo/adl/2000`; 640 reads |
+| `g15-full0`, Akatsuki, 33,000 | Reached Murakumo, fight not finished when the leg ended; 606 reads. Longer repeat: `g15-full0b` |
+
+No shim error or loader halt in any leg of the set.

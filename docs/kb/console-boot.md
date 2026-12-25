@@ -29,3 +29,15 @@ DreamPSU. Not known yet: what the screen shows, clone firmware, cable, console m
 its built-in BIOS, which is more lenient than a console.
 
 **Emulator:** the three check discs reach their screen; both debug discs pass loader steps 1-7 and start the game.
+
+## First console results with the check discs (2026-12-25, operator's video)
+
+Setup read from the video: GDEMU 5.15.0, openMenu 1.7.3-ateam, VGA, region 110, system rev 0x10. openMenu's Boot Mode showed Fast Boot when the video starts.
+
+| Disc | Result |
+|---|---|
+| check CDI, check CDI in game layout, check GDI | **all three start** and read the disc |
+| Akatsuki, debug CDI | loader steps 1-7 pass, the pre-game menu works; then "NOW LOADING" stays. One green block (slot 1: first controller transaction served). No magenta block (slot 4: first disc stream), which the emulator shows |
+
+So the disc images, the clone and the menu are not the problem, and the loader runs to its last step: **the hang is after the hand-off to the game.** The game GDI
+discs are not in the video. Cause not established. Flycast does not show it; things it does not model, such as the operand cache, are candidates only.

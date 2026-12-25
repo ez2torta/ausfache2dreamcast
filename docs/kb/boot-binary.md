@@ -20,7 +20,7 @@ The SDK is the one senkosp was built on: several library functions sit at the sa
 | 5 | RTC, SCIF, WDT | RTC read only; SCIF only in the crash console and one init write; WDT untouched | none |
 | 6 | Backup SRAM | 11 literals, two CRC-checked copies | redirect to RAM (`scripts/reloc_patchset.json`) |
 | 7 | Memory | heap `0x0c19e8c0`-`0x0d000000`, 287 KB never used | lower the top by 128 KB |
-| 8 | Register literals | 14 cart + 19 G1 + 20 Maple | repoint to the shim's mirrors |
+| 8 | Register literals | 13 cart + 19 G1 + 20 Maple | repoint to the shim's mirrors |
 
 ## 1. Entry and stacks
 
@@ -131,11 +131,12 @@ So `0x0c1e64a0 - 0x0c19e8c0` = 293,856 bytes (287 KB) is free, and the plan uses
 
 ## 8. Register literals
 
-53 words in the boot program (4-byte aligned, P1/P2 form):
+52 words in the boot program (4-byte aligned, P1/P2 form). The scan gives a 53rd, `0x8c06e5ec`, which is code
+(`add #8,r0` / `bra`) and must not be patched:
 
 | Block | Addresses |
 |---|---|
-| Cart `0x5f70xx` (14) | `8c027f2c 8c063d0c 8c063d14 8c063ec4 8c063ec8 8c063ed4 8c063fcc 8c063fd4 8c063fd8 8c063fdc 8c063fe8 8c064520 8c065598 8c06e5ec` |
+| Cart `0x5f70xx` (13) | `8c027f2c 8c063d0c 8c063d14 8c063ec4 8c063ec8 8c063ed4 8c063fcc 8c063fd4 8c063fd8 8c063fdc 8c063fe8 8c064520 8c065598` |
 | G1 `0x5f74xx` (19) | `8c063d04 8c063e00 8c063e04 8c063e08 8c063e0c 8c063e10 8c063ebc 8c063fc8 8c063fec 8c063ff0 8c063ff4 8c065408 8c065574 8c0656dc 8c0658ac 8c0c1258 8c0c1320 8c0c1324 8c0c1328` |
 | Maple `0x5f6cxx` (20) | `8c026b58 8c0640e4 8c064224 8c0642c4 8c0643f0 8c064558 8c064560 8c064568 8c06456c 8c064570 8c064574 8c0c10d0 8c0c10d8 8c0c10e0 8c0c10e8 8c0c10f0 8c0c10f8 8c0c1250 8c0c1318 8c0c131c` |
 

@@ -13,6 +13,8 @@
   press_plan.py long <slot> <seed> <last frame> [1]   1P arcade to the end, seeded mashing, Start accepts
                               continues; ARCADE NORMAL, or ARCADE EASY with the final 1
   press_plan.py lose          1P arcade, then hands off: lose, continue screen, game over
+A leading "dc" (press_plan.py dc play 0) translates the plan for the Dreamcast disc, default pad layout:
+Weak = X, Medium = Y, Strong = B (docs/kb/input-map.md).
 Frames were measured on ausfache legs: attract is up by 1500, character select by about 1750.
 """
 import random, sys
@@ -83,7 +85,12 @@ def inputs():
 def lose():
     return [(1500, START), (1700, START), (1860, A), (2060, A)] + [(f, START) for f in range(2260, 2700, 80)]
 
+def to_dc(m):
+    return m & ~(A | B | C) | (0x400 if m & A else 0) | (0x200 if m & B else 0) | (B if m & C else 0)
+
 if __name__ == "__main__":
+    dc = sys.argv[1:2] == ["dc"]
+    if dc: del sys.argv[1]
     if sys.argv[1:2] == ["play"] and len(sys.argv) == 3: plan = play(int(sys.argv[2]))
     elif sys.argv[1:2] == ["assign"] and len(sys.argv) == 3: plan = assign(sys.argv[2])
     elif sys.argv[1:] in (["vs1"], ["vs2"], ["vs1h"], ["vs2h"]):

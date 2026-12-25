@@ -11,6 +11,9 @@
 *.chd
 *.gdi
 *.cdi
+*.o
+*.elf
+/shims/build/
 *.iso
 *.bytes
 track*.bin

@@ -157,4 +157,11 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
   Builds sh-elf GCC 15.2.0 with KOS's own `utils/kos-chain` (C and C++; Objective-C off).
 - **Sources, all gitignored, at the kit's pins** (`kit/docs/kb/tooling.md` §Pins): `tools/kos` `705c8629`,
   `tools/mkdcdisc` `2b98b0d`, `tools/img4dc` `d28df15`.
+- **First discs used a stand-in compiler:** GCC 14.2.0 from the image `kallistios/dc-kos-toolchain:15.1.0-dev-amd64` already on
+  the host, with the pinned KOS built separately for it. Rebuild and re-check with 15.2.0 before any release.
+- **mkdcdisc:** `meson setup build && ninja -C build` (needs `meson`, `libisofs-dev`; both in `Dockerfile.kos`).
+  **cdi4dc:** `cmake .. -DCMAKE_POLICY_VERSION_MINIMUM=3.5 && make cdi4dc` in `tools/img4dc/build`. **scramble:**
+  `make -C tools/kos/utils/scramble`. `tools/kos/environ.sh` = `doc/environ.sh.sample` with `KOS_BASE=/w/ausfache2dreamcast/tools/kos`.
+- **Local inputs of the build:** `bios/naomi.zip`; `tools/ram-snapshot.bin` = first 64 KB of a hand-off RAM dump (`captures/*.log.ram.bin`).
+- **Build:** `AUSF_IMAGE=ausfache-kos docker/run.sh make cdi` (`SERIAL=1 TRACE=1` for messages) -> `build/cdi/disc.cdi`.
 - **Quick disassembly:** `docker/run.sh -- python3 scripts/sh4dis.py 8c0287a2-8c028804`.

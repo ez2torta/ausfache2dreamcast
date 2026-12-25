@@ -164,4 +164,6 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
   `make -C tools/kos/utils/scramble`. `tools/kos/environ.sh` = `doc/environ.sh.sample` with `KOS_BASE=/w/ausfache2dreamcast/tools/kos`.
 - **Local inputs of the build:** `bios/naomi.zip`; `tools/ram-snapshot.bin` = first 64 KB of a hand-off RAM dump (`captures/*.log.ram.bin`).
 - **Build:** `AUSF_IMAGE=ausfache-kos docker/run.sh make cdi` (`SERIAL=1 TRACE=1` for messages) -> `build/cdi/disc.cdi`.
+- **Menu legs:** `MENU_SCRIPT=WDARS make cdi` presses buttons in the pre-game menu by itself; never ship that disc. `scripts/menu_leg.sh`
+  needs the fork patch in `docker/flycast-start-at2.patch`, which now also takes framebuffer dumps before the first 3D frame.
 - **Quick disassembly:** `docker/run.sh -- python3 scripts/sh4dis.py 8c0287a2-8c028804`.

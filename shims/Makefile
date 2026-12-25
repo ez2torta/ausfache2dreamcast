@@ -13,7 +13,8 @@ $(B)/port/mie_blobs.c: ../scripts/gen_mie_port.py ../scripts/menu_def.py ../scri
 	cd .. && python3 scripts/gen_mie_port.py --dat $(DAT) --out shims/$(B)/port
 
 .PHONY: test
-test: shim-tests
+test: shim-tests $(B)/port/mie_blobs.c
 	cc -DHOST_TEST -Wall -Iinclude -I$(KIT)/shims/src -Isrc -o $(B)/test_layouts test/test_layouts.c && $(B)/test_layouts
+	cc -DHOST_TEST -Wall -Iinclude -I$(KIT)/shims/src -I$(KIT)/loader -Isrc -o $(B)/test_menu test/test_menu.c $(KIT)/loader/naomi_crc.c $(B)/port/mie_blobs.c && $(B)/test_menu
 ../$(DAT):
 	$(error ../$(DAT) missing -- docs/kb/tooling.md: scripts/build_flat.py)

@@ -1,6 +1,6 @@
 /* Button layouts, approved by the operator 2026-12-25 (docs/kb/input-map.md). Included by
- * kit/shims/src/jvs.c after its CONT_ and JVS_ defines; same shape as the header that
- * kit/scripts/gen_menu_assets.py writes, which replaces this file once the menu exists.
+ * kit/shims/src/jvs.c after its CONT_ and JVS_ defines, and by loader/textmenu.c; same shape as the
+ * header that kit/scripts/gen_menu_assets.py writes for ports that use the kit's menu.
  * JVS_M / JVS_S / JVS_BARRAGE are the kit's names for this game's Weak / Medium / Strong bits. */
 #ifndef LAYOUTS_H
 #define LAYOUTS_H
@@ -8,13 +8,16 @@
 #define JVS_CLASS_PAD   0
 #define JVS_CLASS_STICK 1
 #define JVS_LAYOUT_N 6
-#define JVS_FUNC_N   4
+#define JVS_FUNC_N   8
 #define JVS_FUNC_WEAK   0
 #define JVS_FUNC_MEDIUM 1
 #define JVS_FUNC_STRONG 2
 #define JVS_FUNC_NONE   3
+/* 4-7: one button pressing several, for custom layouts */
+#define JVS_FUNC_NAMES { "WEAK", "MEDIUM", "STRONG", "NONE", "W+M", "M+S", "W+S", "W+M+S" }
 
-static const unsigned JVS_FUNC_MASK[4] = { JVS_M, JVS_S, JVS_BARRAGE, 0 };
+static const unsigned JVS_FUNC_MASK[JVS_FUNC_N] = { JVS_M, JVS_S, JVS_BARRAGE, 0,
+    JVS_M | JVS_S, JVS_S | JVS_BARRAGE, JVS_M | JVS_BARRAGE, JVS_M | JVS_S | JVS_BARRAGE };
 static const unsigned JVS_CLASS_BUTTON[2][6] = {
   { CONT_A, CONT_B, CONT_X, CONT_Y, CONT_LTRIG, CONT_RTRIG },
   { CONT_A, CONT_B, CONT_X, CONT_Y, CONT_Z, CONT_C },

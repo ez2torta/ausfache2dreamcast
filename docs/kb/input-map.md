@@ -79,4 +79,4 @@ fixed layout; no gameplay function sits only on a trigger or the analog stick.
 - The two stick rows carry the same three buttons, so either row works.
 - L and R stay free: only three game buttons exist.
 - Coin and Test are not mapped: the port runs in free play, and settings are in the pre-game menu. Service is not mapped either.
-- **Later:** a custom button configuration, requested by the operator the same day; not part of the first playable build.
+- **Custom buttons** (requested by the operator the same day): in the pre-game menu, `phase4-conversion.md`.

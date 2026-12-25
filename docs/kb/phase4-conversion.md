@@ -15,13 +15,13 @@ Patch table: 72 entries (`scripts/build_patch_table.py`): 12 relocation words, 2
 4 function hooks, the Maple kick pointer, 5 boot-time Maple detours, the restart jump, 2 display words. `scripts/test_patch_table.py` checks that no
 cart/G1/Maple register literal of the boot program is left, except the crash-dump list.
 
-Settings are the factory ones, in free play. The kit's generator only takes 16-byte records, so
+Settings start as the factory ones, in free play. The kit's generator only takes 16-byte records, so
 `scripts/gen_mie_port.py` wraps it for this game's 28 (`input-map.md`).
 
 ## Not in this build
 
-Pre-game menu, prefetch ring, warm boot (A+B+X+Y+Start does a cold reboot), custom button configuration, GDI,
-DreamShell. TV-cable video came after the first disc, see below.
+Prefetch ring, warm boot (A+B+X+Y+Start does a cold reboot), GDI, DreamShell. TV-cable video, the menu and custom
+buttons came after the first disc, see below.
 
 ## M1: first boot (2026-12-25)
 
@@ -70,3 +70,33 @@ registers after the SDK's init:
 
 The picture is normal in both (`tv-comp`, `tv-vga`, 900 frames). Flycast draws a picture whatever the timing, so only a TV can confirm sync.
 Earlier `dc-*` legs ran on Flycast's default cable, composite, with the first disc still asking for 31 kHz.
+
+## Full arcade runs from the disc (2026-12-25)
+
+First disc, `LONG_DC=1 LONG_NAME=full LONG_CAP=... scripts/long_legs.sh 30000 12:1 9:1 0:1`, health-capped like the Phase 2 and 3 runs
+(the CPU is held at 1 health and P1 refilled, so these show loading and flow, not balance). No shim error in any.
+
+| Leg | Result | Reads |
+|---|---|---|
+| `dc-full12-1`, Perfecti | Beat Murakumo, ending pack `demo/per/2000`, GAME OVER, new record, started a second game | 573 |
+| `dc-full9-1`, Adler | Beat Murakumo, ending pack `demo/adl/2000`, GAME OVER, new record | 552 |
+| `dc-full0-1`, Akatsuki | Reached Murakumo; the leg ended at frame 30,000 before the result | 549 |
+
+## Pre-game menu (2026-12-25)
+
+`loader/textmenu.c` (screens) and `loader/textmenu_core.h` (logic, host test `shims/test/test_menu.c`): START GAME, GAME SETTINGS (the seven GAME
+ASSIGNMENTS items plus factory reset), CONTROLS (pad and stick layout per player; any of six buttons can be Weak, Medium, Strong, none, or a
+two- or three-button press). Choices last until power-off: the port never writes a VMU. It edits the EEPROM image and the layout
+words inside the staged shim, so the game reads them as its own saved settings.
+
+It does not use the kit's `loader/menu.c`: that one takes 16-byte records and senkosp's artwork, and a kit change needs the
+senkosp gate, whose game image is not on this machine.
+
+| Leg | What it shows |
+|---|---|
+| `menu1` | `MENU_SCRIPT` presses move through every screen; the final record and layout words are the predicted ones |
+| `menu2` | ROUND TIME 60 and pad A = Weak chosen in the menu. In the game A confirms and attacks (unused by default), and the timer drops 2.78 per 100 frames: 99 units in 60 s. The factory 80 s gives 2.08 (`dc-confirm`) |
+| `rel-menu` | The release disc boots to the menu and waits |
+
+The other settings were checked as stored bytes, not in play. A scripted build is needed to get past the menu in the emulator, because
+`FLYCAST_START_AT` counts 3D frames; `scripts/menu_leg.sh` saves the menu's screens.

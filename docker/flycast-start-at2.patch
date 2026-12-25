@@ -102,10 +102,53 @@ index 7039186b..71ec4ef5 100644
  
  template<bool mmu_on>
 diff --git a/core/ui/gui.cpp b/core/ui/gui.cpp
-index 3ffb94d8..103fca52 100644
+index 3ffb94d8..78927c65 100644
 --- a/core/ui/gui.cpp
 +++ b/core/ui/gui.cpp
-@@ -603,6 +603,15 @@ void gui_dumpFramebuffer(u32 frame)
+@@ -122,8 +122,11 @@ static void emuEventCallback(Event event, void *)
+ 	}
+ }
+ 
++static void rawfbInit();
++
+ void gui_init()
+ {
++	rawfbInit();
+ 	if (inited)
+ 		return;
+ 	inited = true;
+@@ -571,6 +574,18 @@ static void rawfbWatcher(const char *path)
+ 	}
+ }
+ 
++// installed from the first UI call, not the first TA frame: a loader's framebuffer-only screens come before any TA frame
++static void rawfbInit()
++{
++	static bool done;
++	const char *rawfb = getenv("FLYCAST_SHOT_RAWFB");
++	if (done || rawfb == nullptr)
++		return;
++	done = true;
++	std::signal(SIGUSR2, rawfbSignal);
++	std::thread(rawfbWatcher, rawfb).detach();
++}
++
+ void gui_dumpFramebuffer(u32 frame)
+ {
+ 	static const char *path = nullptr;
+@@ -582,11 +597,6 @@ void gui_dumpFramebuffer(u32 frame)
+ 		const char *e = getenv("FLYCAST_SHOT_EVERY");
+ 		if (e != nullptr && atoi(e) > 0) every = (u32)atoi(e);
+ 		if (path != nullptr) std::signal(SIGUSR1, shotSignal);
+-		const char *rawfb = getenv("FLYCAST_SHOT_RAWFB");
+-		if (rawfb != nullptr) {
+-			std::signal(SIGUSR2, rawfbSignal);
+-			std::thread(rawfbWatcher, rawfb).detach();
+-		}
+ 	}
+ 	// FLYCAST_START_AT=<frame>[:<hex mask>][,...]: hold controller-1 Start (or the DC_BTN_*/DC_DPAD_* kcode
+ 	// mask; 0x10000 = L trigger, 0x20000 = R trigger, fully pressed) for frames [N, N+10) (headless input probe)
+@@ -603,6 +613,15 @@ void gui_dumpFramebuffer(u32 frame)
  		if (m & 0x10000) lt[0] = down ? 0xffff : 0;
  		if (m & 0x20000) rt[0] = down ? 0xffff : 0;
  	}
@@ -121,7 +164,7 @@ index 3ffb94d8..103fca52 100644
  	// FLYCAST_RAMDUMP=<file> + FLYCAST_RAMDUMP_AT=<frame>: write main RAM (0x0c000000..) at that frame (RAM-diff input probe)
  	static const char *ramDump = getenv("FLYCAST_RAMDUMP");
  	static const char *ramDumpAt = getenv("FLYCAST_RAMDUMP_AT");
-@@ -612,6 +621,29 @@ void gui_dumpFramebuffer(u32 frame)
+@@ -612,6 +631,29 @@ void gui_dumpFramebuffer(u32 frame)
  			fclose(df);
  			NOTICE_LOG(INPUT, "RAMDUMP: %s @%u", ramDump, frame);
  		}

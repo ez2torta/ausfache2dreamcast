@@ -1,6 +1,6 @@
 # Project status
 
-**Updated:** 2026-12-25 (Phases 2 and 3 closed; Phase 4: first CDI boots in the emulator)
+**Updated:** 2026-12-25 (Phases 2 and 3 closed; Phase 4: CDI playable in the emulator, with menu)
 
 ## What this is
 
@@ -33,7 +33,7 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 1. **Foundation — DONE 2026-11-02** (KB, tooling records, `.dat`, boot verification)
 2. Instrumented analysis (streaming/input/memory truth; the M4 questions) — **DONE 2026-12-25**, spec and CSV deviation accepted by the operator: M4 questions, 13-character roster, versus, loss/continue, inputs, settings map, practice, full arcade runs of all 13 characters, whole-cart streaming map and device verdicts
 3. Reverse engineering (touchpoint addresses + patch plan) — **DONE 2026-12-25**: `boot-binary.md`, dry run in the emulator
-4. Conversion — **IN PROGRESS**: first CDI is playable in the emulator, 1P and versus; full arcade run, TV video, menu pending (`phase4-conversion.md`) (loader + shim + patch table → bootable GDI, on the kit: `../naomi-dc-port-kit` as a submodule at `kit/`, `v0.1.0`)
+4. Conversion — **IN PROGRESS**: the CDI is playable in the emulator, with full arcade runs, pre-game menu, custom buttons and TV-cable video; stick in play, final compiler, GDI and consoles pending (`phase4-conversion.md`) (loader + shim + patch table → bootable GDI, on the kit: `../naomi-dc-port-kit` as a submodule at `kit/`, `v0.1.0`)
 5. Real-hardware testing & fit (operator + tester legs)
 6. Safety tripwires & release
 

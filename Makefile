@@ -12,6 +12,10 @@ endif
 ifeq ($(TRACE),1)
 DEFS += -DSHIM_TRACE=1
 endif
+# MENU_SCRIPT=DARBS: press these in the menu by itself (loader/textmenu.c); emulator legs only, never ship
+ifneq ($(MENU_SCRIPT),)
+DEFS += -DMENU_SCRIPT=$(MENU_SCRIPT)
+endif
 ifeq ($(CDI),1)
 DEFS += -DCART_FAD=15372
 endif

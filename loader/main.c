@@ -7,6 +7,7 @@
 #include <kos.h>
 #include "shim_iface.h"
 #include "patch_table.h"
+#include "textmenu.h"
 
 extern uint8 shim_bin[], shim_bin_end[], bios_data[], handoff_end[];
 extern void handoff(uint32 records_p2, uint32 entry);
@@ -84,12 +85,14 @@ int main(void) {
     apply_patches(img);
 
     /* Shim window: code, then zeros for .bss, register mirrors, state and stack. Zeroed state means:
-     * raw ATA backend, default button layouts, no cart DMA outstanding. */
+     * raw ATA backend, no cart DMA outstanding. The menu then fills in settings and button layouts. */
     uint32 len = (uint32)(shim_bin_end - shim_bin);
     if (len > SHIM_CODE_MAX) halt("SHIM TOO BIG");
     memcpy((void *)STAGE_SHIM, shim_bin, len);
     memset((void *)(STAGE_SHIM + len), 0, SHIM_WINDOW - len);
     *(uint32 *)(STAGE_SHIM + (GD_STACK_BOTTOM - SHIM_BASE)) = GD_STACK_CANARY;
+    /* the shim serves the game's EEPROM from its MIE reply blob: a 4-byte header, then the 128-byte image */
+    menu_run((unsigned char *)(STAGE_SHIM + (EEPROM_IMG_ADDR - SHIM_BASE) + 4), (unsigned *)(STAGE_SHIM + (SHIM_STATE - SHIM_BASE)));
     memcpy((void *)STAGE_BLOB, bios_data + BIOS_DATA_60000_OFF, BIOS60000_LEN);
     memcpy((void *)STAGE_KERNEL, bios_data + BIOS_DATA_KERNEL_A_OFF, KERNEL_TOTAL_LEN);
     memset((void *)STAGE_ZERO, 0, SRAM_TWIN_LEN);

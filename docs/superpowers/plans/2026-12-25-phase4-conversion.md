@@ -10,5 +10,5 @@ Spec: `../specs/2026-12-25-phase4-conversion-design.md`.
 - [x] **6. Loader without menu; CDI; first boot (M1).**
 - [x] **7. Attract and stream comparison (M2).**
 - [ ] **8. Play: pad, stick, two ports (M3).**
-- [ ] **9. Kit: 28-byte settings record; pre-game menu (M4).**
+- [x] **9. Pre-game menu (M4).** Port-owned text menu instead of a kit change: `phase4-conversion.md`, "Pre-game menu".
 - [ ] **10. Audit; GDI if the donor is supplied (M5).**

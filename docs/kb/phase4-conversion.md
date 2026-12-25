@@ -110,4 +110,15 @@ The other settings were checked as stored bytes, not in play. A scripted build i
 | `gcc15-rel` | Release disc boots to the menu; the screen is byte-identical to the earlier build's |
 | `gcc15-menu` | The `menu2` test again: same menu record, all 75 common disc reads equal, timer at the same value at frame 3,600, no shim error. The CPU opponent moves differently |
 
-**Not repeated on this build:** full arcade runs, versus, practice, the demo-mode comparison and the TV-cable legs. The runs above used the GCC 14.2.0 discs.
+### Full test set on the 15.2.0 build
+
+`scripts/disc_regress.sh g15`, on `build/cdi-auto/disc.cdi`: same sources and compiler as the release disc plus `MENU_SCRIPT=WS`, which
+presses Start in the menu.
+
+| Leg | Result |
+|---|---|
+| `g15-vs`, 5,400 frames | Two pads, both pick Akatsuki, versus fight. Differs from `dc-vs` after 41 reads because that older leg's presses picked Mycale |
+| `g15-practice`, 5,400 | Practice fight and its menu |
+| `g15-stick`, 4,200 | Emulated arcade stick (`input:device1=4`): A confirms and attacks (unused on the pad's default layout), stage 1 fight. First test of the stick path |
+| `g15-comp`, `g15-vga`, 900 | `FB_R_CTRL`, `FB_R_SIZE`, `SPG_CONTROL` and `SPG_LOAD` equal the table in "Video on TV cables" for each cable |
+| `g15-attract`, 9,000 | Demo loop; first 101 of 122 reads equal `dc-attract`, then another demo fight, as between earlier images |

@@ -92,3 +92,34 @@ OK  ausfache  M4 assembled+decrypted  134217728 bytes  hdr@0x0  title='AKATSUKI 
 ```
 
 `ausfache.dat`: 134,217,728 bytes (2 x 0x4000000, the two flash blobs at `naomi_roms.cpp:4580-4581`), md5 `97467a0eb4d875da272743d797bcd8de`. Gitignored (`.gitignore:10 *.dat`), as is `roms/` (`.gitignore:2`).
+
+**Correct for the boot region only** (`phase2-measurements.md` §1). For anything that
+streams data, build the flat image; keep the basename `ausfache.dat`:
+
+```bash
+mkdir -p captures/flat && python3 scripts/build_flat.py roms/ausfache.zip ausfache.dat captures/flat/ausfache.dat
+```
+
+### Linux dev container (2026-12-25)
+
+For hosts without the macOS setup (first used on ZimaOS x86_64, Docker only).
+Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
+`cleopatra` is the `cfp2dreamcast` repo.
+
+- **Image:** `docker build -t ausfache-dev docker/` (Ubuntu 24.04: gcc, clang, cmake,
+  ninja, Xvfb, Mesa llvmpipe, 7zip, genisoimage, Pillow, capstone 5.0.6; a `7zz` link at
+  the Homebrew path and a `dot_clean` stand-in for the kit).
+- **Run anything:** `docker/run.sh [docker options --] <command>` (no network).
+- **Fork submodules:** all except the macOS/Windows/Android-only ones
+  (Syphon, Spout, gamesdk, oboe, libadrenotools).
+- **Fork build** (`5a67c8d87`, unmodified; 3.5 min at `-j5`):
+  `cmake -S . -B build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_VULKAN=OFF -DUSE_BREAKPAD=OFF -DUSE_DISCORD=OFF -DUSE_LUA=OFF`,
+  then `cmake --build build-linux -j5`.
+- **Legs:** `docker/run.sh --memory 1200m --cpus 3 -- scripts/linux_leg.sh <leg> <seconds> [rom] [flycast args]`.
+  Private data dir per leg (fresh EEPROM), so legs can run in parallel. Watches need
+  the interpreter: `-config config:Dynarec.Enabled=no`.
+- **BIOS:** this host's `naomi.zip` md5 is `526eda1e2a7920c92c88178789d71d84`, not the
+  one recorded above; `epr-21576h.ic27` has CRC `d4895685`, as the fork's table expects.
+- **Checks:** `ausfache.dat` rebuilt here has the md5 recorded above; the kit's
+  `make test` scripts pass (run individually); the BIOS handoff lands on the
+  same cartlog lines as the macOS leg (10951-10952).

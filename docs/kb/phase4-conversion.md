@@ -100,3 +100,14 @@ senkosp gate, whose game image is not on this machine.
 
 The other settings were checked as stored bytes, not in play. A scripted build is needed to get past the menu in the emulator, because
 `FLYCAST_START_AT` counts 3D frames; `scripts/menu_leg.sh` saves the menu's screens.
+
+## Rebuild with GCC 15.2.0 (2026-12-25)
+
+`make cdi` with the pinned compiler, disc md5 `d858c62889261126e6d66d5d2a1871a5`.
+
+| Leg | Result |
+|---|---|
+| `gcc15-rel` | Release disc boots to the menu; the screen is byte-identical to the earlier build's |
+| `gcc15-menu` | The `menu2` test again: same menu record, all 75 common disc reads equal, timer at the same value at frame 3,600, no shim error. The CPU opponent moves differently |
+
+**Not repeated on this build:** full arcade runs, versus, practice, the demo-mode comparison and the TV-cable legs. The runs above used the GCC 14.2.0 discs.

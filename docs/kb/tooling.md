@@ -151,14 +151,15 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
   The output must be named `ausfache.dat`.
 - **Compare streams:** `scripts/stream_diff.py <leg a> <leg b>` compares (offset, length) and prints the destination shift.
 
-### Dreamcast toolchain (Phase 4, 2026-12-25; image build not finished yet)
+### Dreamcast toolchain (Phase 4, 2026-12-25)
 
 - **Image:** `docker build -t ausfache-kos -f docker/Dockerfile.kos tools/kos`; run with `AUSF_IMAGE=ausfache-kos docker/run.sh`.
   Builds sh-elf GCC 15.2.0 with KOS's own `utils/kos-chain` (C and C++; Objective-C off).
 - **Sources, all gitignored, at the kit's pins** (`kit/docs/kb/tooling.md` §Pins): `tools/kos` `705c8629`,
   `tools/mkdcdisc` `2b98b0d`, `tools/img4dc` `d28df15`.
 - **First discs used a stand-in compiler:** GCC 14.2.0 from the image `kallistios/dc-kos-toolchain:15.1.0-dev-amd64` already on
-  the host, with the pinned KOS built separately for it. Rebuild and re-check with 15.2.0 before any release.
+  the host. Since the evening of 2026-12-25 `build/cdi/disc.cdi` comes from 15.2.0 (check: `phase4-conversion.md`).
+- **KOS library, once per checkout:** `AUSF_IMAGE=ausfache-kos docker/run.sh bash -c '. tools/kos/environ.sh; make -C tools/kos/kernel -j5'`.
 - **mkdcdisc:** `meson setup build && ninja -C build` (needs `meson`, `libisofs-dev`; both in `Dockerfile.kos`).
   **cdi4dc:** `cmake .. -DCMAKE_POLICY_VERSION_MINIMUM=3.5 && make cdi4dc` in `tools/img4dc/build`. **scramble:**
   `make -C tools/kos/utils/scramble`. `tools/kos/environ.sh` = `doc/environ.sh.sample` with `KOS_BASE=/w/ausfache2dreamcast/tools/kos`.

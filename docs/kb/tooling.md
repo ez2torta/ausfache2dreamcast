@@ -167,7 +167,7 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
 - **Build:** `AUSF_IMAGE=ausfache-kos docker/run.sh make cdi` (`SERIAL=1 TRACE=1` for messages) -> `build/cdi/disc.cdi`.
 - **Menu legs:** `MENU_SCRIPT=WDARS make cdi` presses buttons in the pre-game menu by itself; never ship that disc. `scripts/menu_leg.sh`
   needs the fork patch in `docker/flycast-start-at2.patch`, which now also takes framebuffer dumps before the first 3D frame.
-- **Sound and clock logging** (same fork patch, used by `../rhythm_tengoku_dc`): `FLYCAST_KEYLOG=1` logs every note start, `FLYCAST_TICKS=<addr>,...` main-RAM words at
+- **Sound and clock logging** (same fork patch): `FLYCAST_KEYLOG=1` logs every note start, `FLYCAST_TICKS=<addr>,...` main-RAM words at
   every vblank, both with emulated time; `FLYCAST_SPGLOAD=<old>:<new>` replaces a video timing the game programs.
   `FLYCAST_PCMOUT=<file>` writes the mixed sound (raw 44.1 kHz stereo).
 - **Quick disassembly:** `docker/run.sh -- python3 scripts/sh4dis.py 8c0287a2-8c028804`.

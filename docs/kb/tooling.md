@@ -150,3 +150,11 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
 - **Patch the image:** `python3 kit/scripts/apply_reloc.py captures/flat/ausfache.dat scripts/reloc_patchset.json -o captures/dryrun/ausfache.dat`.
   The output must be named `ausfache.dat`.
 - **Compare streams:** `scripts/stream_diff.py <leg a> <leg b>` compares (offset, length) and prints the destination shift.
+
+### Dreamcast toolchain (Phase 4, 2026-12-25; image build not finished yet)
+
+- **Image:** `docker build -t ausfache-kos -f docker/Dockerfile.kos tools/kos`; run with `AUSF_IMAGE=ausfache-kos docker/run.sh`.
+  Builds sh-elf GCC 15.2.0 with KOS's own `utils/kos-chain` (C and C++; Objective-C off).
+- **Sources, all gitignored, at the kit's pins** (`kit/docs/kb/tooling.md` §Pins): `tools/kos` `705c8629`,
+  `tools/mkdcdisc` `2b98b0d`, `tools/img4dc` `d28df15`.
+- **Quick disassembly:** `docker/run.sh -- python3 scripts/sh4dis.py 8c0287a2-8c028804`.

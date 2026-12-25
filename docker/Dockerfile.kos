@@ -1,0 +1,12 @@
+# Dreamcast cross toolchain on top of ausfache-dev. Build context = tools/kos at the kit's KOS pin:
+#   docker build -t ausfache-kos -f docker/Dockerfile.kos tools/kos
+FROM ausfache-dev
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bison flex texinfo patch curl wget ca-certificates libgmp-dev libmpfr-dev libmpc-dev libelf-dev \
+      libpng-dev libjpeg-dev meson libisofs-dev \
+ && rm -rf /var/lib/apt/lists/*
+ARG JOBS=3
+COPY . /tmp/kos
+RUN cd /tmp/kos/utils/kos-chain \
+ && make build platform=dreamcast toolchain_profile=stable makejobs=$JOBS enable_objc=0 enable_objcpp=0 verbose=0 \
+ && /opt/toolchains/dc/sh-elf/bin/sh-elf-gcc --version && rm -rf /tmp/kos

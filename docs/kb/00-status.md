@@ -1,6 +1,6 @@
 # Project status
 
-**Updated:** 2026-12-25 (Phase 2 closed; Phase 3 touchpoints mapped, dry run in progress)
+**Updated:** 2026-12-25 (Phases 2 and 3 closed; Phase 4 starting)
 
 ## What this is
 
@@ -32,8 +32,8 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 
 1. **Foundation — DONE 2026-11-02** (KB, tooling records, `.dat`, boot verification)
 2. Instrumented analysis (streaming/input/memory truth; the M4 questions) — **DONE 2026-12-25**, spec and CSV deviation accepted by the operator: M4 questions, 13-character roster, versus, loss/continue, inputs, settings map, practice, full arcade runs of all 13 characters, whole-cart streaming map and device verdicts
-3. Reverse engineering (touchpoint addresses + patch plan) — **IN PROGRESS**: `boot-binary.md`
-4. Conversion (loader + shim + patch table → bootable GDI, on the kit: `../naomi-dc-port-kit` as a submodule at `kit/`, `v0.1.0`)
+3. Reverse engineering (touchpoint addresses + patch plan) — **DONE 2026-12-25**: `boot-binary.md`, dry run in the emulator
+4. Conversion — **IN PROGRESS** (loader + shim + patch table → bootable GDI, on the kit: `../naomi-dc-port-kit` as a submodule at `kit/`, `v0.1.0`)
 5. Real-hardware testing & fit (operator + tester legs)
 6. Safety tripwires & release
 
@@ -76,6 +76,7 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 
 ## Next step
 
-Phase 3 is under way: `docs/superpowers/plans/2026-12-25-phase3-reverse-engineering.md`. The touchpoint map with
-patch plan is `boot-binary.md`. Open: the last dry-run legs (§9) and the operator's decision on
-the pad and stick layout (`input-map.md` §Dreamcast layout). Then the Phase 4 spec.
+Phase 4, `docs/superpowers/plans/2026-12-25-phase4-conversion.md`: finish the Dreamcast toolchain image, then the shim
+address map and the first bootable CDI. **No disc image exists yet.** The hook points are in `boot-binary.md` §10.
+The operator can review the draft Phase 4 spec next to the plan, and must supply `[GDI] Dolphin Blue.7z` if a GDI is
+wanted (the CDI does not need it).

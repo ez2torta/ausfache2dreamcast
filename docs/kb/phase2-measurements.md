@@ -150,7 +150,7 @@ high `0x1ffff0` in all of them.
 
 | `p2-normal10-2`, `p2-normal10-7` | Blitztank, NORMAL, stuck on stage 5 (Kanae) with unlimited continues; to frame 60000 | 999, 999 | `0x4764a0` | `0xf99b00` | `0x786e80` |
 | `p2-normal12-5` | Perfecti, NORMAL, stuck on Kanae; to frame 60000 | 967 | `0x4f2ca0` | `0xfa54c0` | `0x792800` |
-| `p2-cap10-1` (aided) | Blitztank, NORMAL cleared: final stage, ending, name entry | 450 | `0x4764a0` | `0xf99e40` | `0x786e80` |
+| `p2-cap10-1` (aided) | Blitztank, NORMAL cleared: final stage, ending, new record | 450 | `0x4764a0` | `0xf99e40` | `0x786e80` |
 | `p2-cap12-1` (aided, partial figures) | Perfecti, NORMAL, stage 8 or later | 485 | `0x4f2ca0` | `0xfa3be0` | `0x792800` |
 | `p2-cap0-1` (aided, partial figures) | Akatsuki, NORMAL, stage 11 or later | 435 | `0x4b5ca0` | `0xfa9b00` | `0x786e80` |
 
@@ -158,10 +158,13 @@ high `0x1ffff0` in all of them.
 1 health (`FLYCAST_CAP`, `docker/flycast-start-at2.patch`). They prove what the late game loads and
 shows, not how it plays; fights are shorter than real ones, so their peaks are lower bounds.
 Fighter structures: `*(u32*)0x0c19630c` (P1) and `*(u32*)0x0c196e94` (P2); health at `+0x90`, its full
-value at `+0x94` (14400 for the five characters dumped).
+value at `+0x94` (14400 for the four characters dumped: Blitztank, Akatsuki, Perfecti, Marilyn).
 
-**NORMAL route** (Blitztank): ten stages, then the final stage. Stage 10 is Perfecti on `stg/12`; the final boss
-is Murakumo on `stg/10`, labelled FINAL STAGE on screen, then the ending pack, the "完" card and name entry.
+**NORMAL route** (Blitztank): nine numbered stages, then FINAL STAGE; twelve matches. Stage 9 is two matches,
+Mycale on `stg/00` and Perfecti on `stg/12` (both labelled STAGE 9 on screen); by the count, stage 8 is
+also two, Elektrosoldat on `stg/06` and Adler on `stg/11`. The final boss is Murakumo on `stg/10`, then the
+ending pack, the "完" card, GAME OVER and the ranking's new-record screen. Losing to Perfecti sends the player
+back to Mycale (`p2-cap0-1`).
 The order of the middle opponents depends on the character.
 
 New worst peaks: main RAM `0xfa9b00` (Akatsuki, about 345 KB under 16 MiB), VRAM `0x792800`

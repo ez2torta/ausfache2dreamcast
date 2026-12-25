@@ -28,3 +28,20 @@ located; senkosp got no sync on a TV cable without them, so assume VGA only), cu
 Leg `dc1`, trace build, 2,040 frames: warning screen, logos and the opening, "FREE PLAY" shown, no shim error. Its 30 cart
 reads equal the first 30 of the patched Naomi leg `p3-dry-attract2` in offset, length and destination
 (`scripts/dc_reads.py`).
+
+## Further legs of the same build (2026-12-25)
+
+All but `dc-attract` and `dc-confirm` (trace build) use the release disc without serial output. No shim error or loader halt in any.
+
+| Leg | What it shows |
+|---|---|
+| `dc-attract`, 9,000 frames | Title screen and demo loop. First 98 reads equal `p3-dry-attract2`; then attract draws another demo fight, the behaviour `boot-binary.md` §9 already saw between images |
+| `dc-confirm`, 4,200 frames, full resolution | 1P: character, ARCADE NORMAL, story scene, stage 1 fight against Marilyn under pad control |
+| `dc-vs`, 5,400 frames | Second controller joins, both pick, versus fight |
+| `dc-play`, `dc-arcade640` | Practice mode and its menu |
+| `dc-hw`, 4,000 frames, interpreter, `FLYCAST_HWLOG=uniq` | From game code: no access to the cart, Maple or `0x0020xxxx` ranges. The two BIOS probes (`0xa0060000`, `0xa01ffd00`) fail their compare as planned. One G1 read (`0x5f74b0`, PC `8c026412`) is attributed to the loader, which runs over that address first: the game's instruction there is a byte store |
+
+- **Weak confirms and Strong goes back** in the character and mode menus.
+- Legs with `rend.Resolution=240` show horizontal stripes on the fighters. The Naomi legs do the same at that setting and
+  full-resolution frames are clean, so it is the capture, not the port.
+- Not covered: a full arcade run on the disc, the arcade stick, load times, sound (null audio), a real BIOS, a console.

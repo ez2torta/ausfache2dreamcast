@@ -284,10 +284,19 @@ index 1ee1b025..65ff1018 100644
  	const u32 originalSize = size;
  	if (startAddress > VRAM_SIZE || mmStartAddress + size > VRAM_SIZE)
 diff --git a/core/ui/gui.cpp b/core/ui/gui.cpp
-index 3ffb94d8..78927c65 100644
+index 3ffb94d8..fe3b4097 100644
 --- a/core/ui/gui.cpp
 +++ b/core/ui/gui.cpp
-@@ -122,8 +122,11 @@ static void emuEventCallback(Event event, void *)
+@@ -17,6 +17,8 @@
+     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
+  */
+ #include "gui.h"
++#include "hw/sh4/sh4_sched.h"
++#include "hw/naomi/cartlog.h"
+ #include "rend/osd.h"
+ #include "cfg/cfg.h"
+ #include "imgui.h"
+@@ -122,8 +124,11 @@ static void emuEventCallback(Event event, void *)
  	}
  }
  
@@ -299,7 +308,7 @@ index 3ffb94d8..78927c65 100644
  	if (inited)
  		return;
  	inited = true;
-@@ -571,6 +574,18 @@ static void rawfbWatcher(const char *path)
+@@ -571,6 +576,18 @@ static void rawfbWatcher(const char *path)
  	}
  }
  
@@ -318,7 +327,7 @@ index 3ffb94d8..78927c65 100644
  void gui_dumpFramebuffer(u32 frame)
  {
  	static const char *path = nullptr;
-@@ -582,11 +597,6 @@ void gui_dumpFramebuffer(u32 frame)
+@@ -582,11 +599,6 @@ void gui_dumpFramebuffer(u32 frame)
  		const char *e = getenv("FLYCAST_SHOT_EVERY");
  		if (e != nullptr && atoi(e) > 0) every = (u32)atoi(e);
  		if (path != nullptr) std::signal(SIGUSR1, shotSignal);
@@ -330,7 +339,13 @@ index 3ffb94d8..78927c65 100644
  	}
  	// FLYCAST_START_AT=<frame>[:<hex mask>][,...]: hold controller-1 Start (or the DC_BTN_*/DC_DPAD_* kcode
  	// mask; 0x10000 = L trigger, 0x20000 = R trigger, fully pressed) for frames [N, N+10) (headless input probe)
-@@ -603,6 +613,15 @@ void gui_dumpFramebuffer(u32 frame)
+@@ -598,11 +610,20 @@ void gui_dumpFramebuffer(u32 frame)
+ 		bool down = frame == n;
+ 		if (!down && frame != n + 10)
+ 			continue;
+-		if (down) { kcode[0] &= ~(m & 0xffff); NOTICE_LOG(INPUT, "START_AT: mask %x down @%u", m, frame); }
++		if (down) { kcode[0] &= ~(m & 0xffff); NOTICE_LOG(INPUT, "START_AT: mask %x down @%u", m, frame); cartlog("PRESS t=%llu mask=%x frame=%u\n", (unsigned long long)sh4_sched_now64(), m, frame); }
+ 		else kcode[0] |= m & 0xffff;
  		if (m & 0x10000) lt[0] = down ? 0xffff : 0;
  		if (m & 0x20000) rt[0] = down ? 0xffff : 0;
  	}
@@ -346,7 +361,7 @@ index 3ffb94d8..78927c65 100644
  	// FLYCAST_RAMDUMP=<file> + FLYCAST_RAMDUMP_AT=<frame>: write main RAM (0x0c000000..) at that frame (RAM-diff input probe)
  	static const char *ramDump = getenv("FLYCAST_RAMDUMP");
  	static const char *ramDumpAt = getenv("FLYCAST_RAMDUMP_AT");
-@@ -612,6 +631,29 @@ void gui_dumpFramebuffer(u32 frame)
+@@ -612,6 +633,29 @@ void gui_dumpFramebuffer(u32 frame)
  			fclose(df);
  			NOTICE_LOG(INPUT, "RAMDUMP: %s @%u", ramDump, frame);
  		}

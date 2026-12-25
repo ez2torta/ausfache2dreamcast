@@ -59,7 +59,7 @@ picked. Story-scene packs load after the stage
 `cart-streaming-map.csv` is the output of `../naomi-dc-port-kit/scripts/parse_cartlog.py` over the
 accepted legs: 1,243 unique DMA tuples and 2 PIO seeks, no row above 16 MB.
 
-**Deviation, to be accepted at the phase gate:** the parser's `attract_anchor` check fails against
+**Deviation, accepted by the operator 2026-12-25:** the parser's `attract_anchor` check fails against
 the assessment's attract high-water, 5,065,888 = `0x4d4ca0`
 (`../naomi2dreamcast/assessments/ausfache.metrics.json`). Our attract legs, up to 39,000 frames,
 peak at `0x4bb4a0`. By the formula above exactly one match ends at `0x4d4ca0`: Adler vs Perfecti

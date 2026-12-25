@@ -1,0 +1,74 @@
+[
+  {
+    "dat_offset": "0x4a9c0",
+    "old": "0x8d000000",
+    "new": "0x8cfe0000",
+    "why": "Heap top, the only literal: FUN_8c06a90c passes (this - rounded *0x8c0bf9a8) as the heap size. Leaves 0x0cfe0000-0x0d000000 to the shim, the SRAM twin and DreamShell's isoldr."
+  },
+  {
+    "dat_offset": "0x4321c",
+    "old": "0xa0200000",
+    "new": "0xacfee000",
+    "why": "Backup SRAM base 0xa0200000 -> main-RAM twin (FUN_8c0631a8, defaults); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x43350",
+    "old": "0xa0200000",
+    "new": "0xacfee000",
+    "why": "Backup SRAM base 0xa0200000 -> main-RAM twin (FUN_8c0632bc, CRC check of both copies); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x43358",
+    "old": "0xa0200008",
+    "new": "0xacfee008",
+    "why": "Backup SRAM base 0xa0200008 -> main-RAM twin (same); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x4335c",
+    "old": "0xa0200100",
+    "new": "0xacfee100",
+    "why": "Backup SRAM base 0xa0200100 -> main-RAM twin (same); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x4356c",
+    "old": "0xa020000c",
+    "new": "0xacfee00c",
+    "why": "Backup SRAM base 0xa020000c -> main-RAM twin (FUN_8c063394, valid flags); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x43570",
+    "old": "0xa0200104",
+    "new": "0xacfee104",
+    "why": "Backup SRAM base 0xa0200104 -> main-RAM twin (same); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x43574",
+    "old": "0xa02001f8",
+    "new": "0xacfee1f8",
+    "why": "Backup SRAM base 0xa02001f8 -> main-RAM twin (FUN_8c0633cc, game-data headers); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x4357c",
+    "old": "0xa0200208",
+    "new": "0xacfee208",
+    "why": "Backup SRAM base 0xa0200208 -> main-RAM twin (same); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x43588",
+    "old": "0xa0200218",
+    "new": "0xacfee218",
+    "why": "Backup SRAM base 0xa0200218 -> main-RAM twin (FUN_8c06342a, first game-data copy); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x45430",
+    "old": "0xa0200000",
+    "new": "0xacfee000",
+    "why": "Backup SRAM base 0xa0200000 -> main-RAM twin (FUN_8c0652d4, boot stamp); on a Dreamcast 0x00200000 is flash."
+  },
+  {
+    "dat_offset": "0x45434",
+    "old": "0xa0200004",
+    "new": "0xacfee004",
+    "why": "Backup SRAM base 0xa0200004 -> main-RAM twin (same); on a Dreamcast 0x00200000 is flash."
+  }
+]

@@ -27,6 +27,6 @@ repo root; setup in `docs/kb/tooling.md` §Linux dev container. Raw legs stay in
   leg `p2-regs-m4`, in a fight and in the test menu.
 - [x] **7. Streaming map.** `kit/scripts/parse_cartlog.py` over the accepted legs ->
   `docs/kb/cart-streaming-map.csv` and `.md`, reads mapped to AFS entries.
-- [ ] **8. Close.** Update `00-status.md`, audit against the spec's gate, start the Phase 3 spec.
+- [x] **8. Close.** Update `00-status.md`, audit against the spec's gate, start the Phase 3 spec.
 
 Tasks 1, 2 and 4 can share a batch; 5 and 6 can share a leg. No other legs while a batch runs.

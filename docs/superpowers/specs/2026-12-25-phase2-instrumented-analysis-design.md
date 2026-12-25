@@ -1,7 +1,7 @@
 # Phase 2 — Instrumented analysis: design spec
 
 **Date:** 2026-12-25
-**Status:** draft for review. Written after the first legs had run (the M4 question
+**Status:** approved by the operator 2026-12-25. Written after the first legs had run (the M4 question
 decided what to capture), so it records approach and results so far as well as the plan.
 **Predecessor:** `2026-11-02-charter-phase1-foundation-design.md`. Method: the playbook,
 phase 2. Reference: senkosp's Phase 2 spec (2026-08-19).

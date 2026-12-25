@@ -136,3 +136,17 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
 - **Checks:** `ausfache.dat` rebuilt here has the md5 recorded above; the kit's
   `make test` scripts pass (run individually); the BIOS handoff lands on the
   same cartlog lines as the macOS leg (10951-10952).
+
+### Ghidra (Phase 3, 2026-12-25)
+
+- **JDK:** `openjdk-21-jdk-headless` in the dev image (reports 21.0.13.1).
+- **Ghidra 12.1.2** from the NSA GitHub release, 572,803,866 bytes, sha256
+  `b62e81a0390618466c019c60d8c2f796ced2509c4c1aea4a37644a77272cf99d`, unpacked at `tools/ghidra_12.1.2_PUBLIC`
+  (gitignored).
+- **Kit submodule:** `kit/` at `v0.1.0` (`d42e228`); after a clone run `git submodule update --init`.
+- **Input:** `tools/boot.bin` = first 1,048,576 bytes of the flat image, md5 `50668738aa5d151b867d13267c4bcf19`,
+  base `0x8c020000`. Project `ausfache3` in `tools/ghidra-proj`; the import takes about 2 min.
+- **Run a script:** `scripts/gh.sh script Decomp.java 0x8c0283aa` (about 14 s); the kit's `scripts/ghidra/` lists the others.
+- **Patch the image:** `python3 kit/scripts/apply_reloc.py captures/flat/ausfache.dat scripts/reloc_patchset.json -o captures/dryrun/ausfache.dat`.
+  The output must be named `ausfache.dat`.
+- **Compare streams:** `scripts/stream_diff.py <leg a> <leg b>` compares (offset, length) and prints the destination shift.

@@ -1,6 +1,6 @@
 # Project status
 
-**Updated:** 2026-12-25 (Phase 2 measured; closing it waits on the operator's review, see Next step)
+**Updated:** 2026-12-25 (Phase 2 closed; Phase 3 touchpoints mapped, dry run in progress)
 
 ## What this is
 
@@ -31,8 +31,8 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 ## Phases
 
 1. **Foundation — DONE 2026-11-02** (KB, tooling records, `.dat`, boot verification)
-2. Instrumented analysis (streaming/input/memory truth; the M4 questions) — **IN PROGRESS**: 2026-12-25: M4 questions, 13-character roster, versus, loss/continue, inputs, settings map, practice, full arcade runs of all 13 characters, whole-cart streaming map and device verdicts done; gate review open
-3. Reverse engineering (touchpoint addresses + patch plan)
+2. Instrumented analysis (streaming/input/memory truth; the M4 questions) — **DONE 2026-12-25**, spec and CSV deviation accepted by the operator: M4 questions, 13-character roster, versus, loss/continue, inputs, settings map, practice, full arcade runs of all 13 characters, whole-cart streaming map and device verdicts
+3. Reverse engineering (touchpoint addresses + patch plan) — **IN PROGRESS**: `boot-binary.md`
 4. Conversion (loader + shim + patch table → bootable GDI, on the kit: `../naomi-dc-port-kit` as a submodule at `kit/`, `v0.1.0`)
 5. Real-hardware testing & fit (operator + tester legs)
 6. Safety tripwires & release
@@ -76,9 +76,6 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 
 ## Next step
 
-Phase 2 measurements are complete (`docs/superpowers/plans/2026-12-25-phase2-instrumented-analysis.md`,
-task 8 left). The operator has to review the draft spec next to it and accept or reject the attract-anchor
-deviation (`cart-streaming-map.md`). Then the Phase 3 spec. Phase 3 leads: the BIOS-ROM reads and the
-backup-SRAM writes at `0xa0200000`, which must not reach the Dreamcast's flash (`phase2-measurements.md` §9); the cart-read routine at
-`0x8c028400` takes GD-ROM FADs (`phase2-measurements.md` §3); the heap top is
-the literal at `0x8c06a9c0` (§7).
+Phase 3 is under way: `docs/superpowers/plans/2026-12-25-phase3-reverse-engineering.md`. The touchpoint map with
+patch plan is `boot-binary.md`. Open: the last dry-run legs (§9) and the operator's decision on
+the pad and stick layout (`input-map.md` §Dreamcast layout). Then the Phase 4 spec.

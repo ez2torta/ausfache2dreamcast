@@ -26,7 +26,7 @@ changed exactly one bit.
 
 GAME TEST MODE holds INPUT TEST, GAME ASSIGNMENTS, BACKUP DATA CLEAR, EXIT (leg
 `p2-gametest`). GAME ASSIGNMENTS is what the pre-game menu must expose; its items are
-not recorded yet. It runs the second boot blob (cart `0x400000`).
+in the next section. It runs the second boot blob (cart `0x400000`).
 
 ## GAME ASSIGNMENTS and the EEPROM game record
 
@@ -61,3 +61,21 @@ Record layout (EEPROM, 128 bytes):
 Kit gap for Phase 4 (kit `d42e228`): the 16-byte record is hardcoded in
 `loader/naomi_crc.c:23-30` (`naomi_build_game_area`), `scripts/gen_mie_blobs.py:141,161` and
 `scripts/eeprom_game_diff.py`. The kit needs a per-port record length.
+
+## Dreamcast layout (proposed 2026-12-25, not yet approved)
+
+Rules from the playbook (Definition of done §3): the shim tells pad from stick by capability bits; sticks have one
+fixed layout; no gameplay function sits only on a trigger or the analog stick.
+
+| Game | Pad "1" (default) | Pad "2" | Arcade stick |
+|---|---|---|---|
+| Weak | X | A | X, and A |
+| Medium | Y | B | Y, and B |
+| Strong | B | X | Z, and C |
+| unused | A | Y | - |
+| Directions | D-pad, analog stick | same | lever |
+| Start | Start | Start | Start |
+
+- The two stick rows carry the same three buttons, so either row works.
+- L and R stay free: only three game buttons exist.
+- Coin and Test are not mapped: the port runs in free play, and settings are in the pre-game menu. Service is not mapped either.

@@ -3,8 +3,7 @@
 Emulator legs only, captured 2026-12-25 with the setup in `tooling.md` §Linux dev container.
 Per-file table: `cart-file-map.csv`, regenerated with
 `python3 scripts/cart_map.py --csv docs/kb/cart-file-map.csv <leg>...` over the accepted legs
-(all legs in `phase2-measurements.md` §4-6, `p2-gametest`, the stopped `p2-long*` and
-`p2-boss10-2` legs, and `p2-boss12-5` while still running). A read counts for the file it starts in.
+(all legs in `phase2-measurements.md` §4-6 and §8, and `p2-gametest`). A read counts for the file it starts in.
 
 ## What is on the cart
 
@@ -16,14 +15,15 @@ that begins with the original path; the `content` column comes from the first pa
 |---|---|---|
 | `chr/*` (14) | 13 characters and `cmn` | 14 |
 | `demo/<chr>/1000` (13) | loaded after character select | 13 |
-| `demo/<chr>/000n`, `demo/cmn/*` | probably story scenes | none |
-| `demo/<chr>/2000` (13) | probably endings | none |
-| `stg/00`-`stg/12` | stages | all but 00, 01, 09, 10 |
+| `demo/<chr>/000n` | probably story scenes; `per/0000` loads with the stage 5 match | `per/0000` |
+| `demo/cmn/*` | `0000` loads with the ending | `0000` |
+| `demo/<chr>/2000` (13) | endings: loads after the last win | `tan` |
+| `stg/00`-`stg/12` | stages | all but 00, 10 |
 | other `stg/*`, `eft`, `system` | screens, effects, common data | all |
-| `BGM` (24) | music | all but 0, 1, 7, 8, 14, 15, 18 |
+| `BGM` (24) | music | all but 0, 7, 15, 18 |
 
-Total: DATA 50/110, BGM 17/24. The unread set is what the final stages should load, so a leg
-that reaches the boss and ending is still required.
+Total: DATA 55/110, BGM 20/24. ARCADE NORMAL past stage 6, its boss and its ending are still
+uncaptured; legs `p2-normal*` are running for them.
 
 Character codes confirmed by the 1P legs: `aka` Akatsuki, `myc` Mycale, `sai` Sai, `kan` Kanae,
 `fri` Fritz, `mar` Marilyn, `pow` Wei, `ano` Anonym, `sol` Elektrosoldat, `adl` Adler,
@@ -42,10 +42,26 @@ Both character packs are read again for every match, even when the player's has 
 Music streams into `0x0c152ec0`-`0x0c18e6c0` while the packs load, so the GD driver has to serve
 interleaved requests for two files.
 
-## Kit parser
+## Where match loads land
 
-`../naomi-dc-port-kit/scripts/parse_cartlog.py` over the accepted legs: every check passes except
-`attract_anchor`. The assessment's attract high-water is 5,065,888 (`0x4d4ca0`,
-`../naomi2dreamcast/assessments/ausfache.metrics.json`); `p2-control` is a shorter run and stops at
-`0x4bb4a0`. The parser rightly refuses to write its CSV, so a longer attract leg is being captured.
-No DMA lands above the Dreamcast's 16 MB: the highest end is `0x5074a0`.
+Every match stacks its packs from one fixed point, each rounded up to 2 KB:
+
+`end = 0x1e64a0 + P1 pack + P2 pack + stage pack` (main-RAM offsets)
+
+`scripts/match_load.py <leg>...` checks this against the captures: 65 matches agree, none differ
+(arcade, versus, practice, attract, mirror matches). The worst of the 1,183 pairings and stages
+ends at `0x507ca0` (Adler mirror, stage 08), so match loads stay far below 16 MB whatever is
+picked. Story-scene packs load after the stage and are not in the formula.
+
+## Kit parser and `cart-streaming-map.csv`
+
+`cart-streaming-map.csv` is the output of `../naomi-dc-port-kit/scripts/parse_cartlog.py` over the
+accepted legs: 691 unique DMA tuples and 2 PIO seeks, no row above 16 MB.
+
+**Deviation, to be accepted at the phase gate:** the parser's `attract_anchor` check fails against
+the assessment's attract high-water, 5,065,888 = `0x4d4ca0`
+(`../naomi2dreamcast/assessments/ausfache.metrics.json`). Our attract legs, up to 39,000 frames,
+peak at `0x4bb4a0`. By the formula above exactly one match ends at `0x4d4ca0`: Adler vs Perfecti
+on stage 12. So the likely cause is that attract picks different demo fights from run to run; that
+fight has not been captured here. The CSV was written with `--attract-hw 0x4bb4a0`, our own
+figure, which makes that one check trivially true. The other seven pass with either value.

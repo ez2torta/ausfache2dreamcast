@@ -10,7 +10,8 @@
   press_plan.py inputs        every control once, 60 frames apart
   press_plan.py practice      1P practice mode, mashing with Start presses mixed in
   press_plan.py join1 | join2 P1 plays arcade; P2 presses Start mid-match, both pick and fight
-  press_plan.py long <slot> <seed> <last frame>   1P arcade to the end, seeded mashing, Start accepts continues
+  press_plan.py long <slot> <seed> <last frame> [1]   1P arcade to the end, seeded mashing, Start accepts
+                              continues; ARCADE NORMAL, or ARCADE EASY with the final 1
   press_plan.py lose          1P arcade, then hands off: lose, continue screen, game over
 Frames were measured on ausfache legs: attract is up by 1500, character select by about 1750.
 """
@@ -48,10 +49,10 @@ def vs(player, heavy=False):
     mash = [LEFT if player == 2 and b == RIGHT else RIGHT if player == 2 and b == LEFT else b for b in MASH]
     return p + [(2900 + 20 * i + 7 * player, mash[(i + 3 * player) % len(mash)]) for i in range(400)]
 
-def long(slot, seed, last):
+def long(slot, seed, last, easy=0):
     rng = random.Random(seed)
     p = play(slot)[:-600]
-    p.insert(-1, (p[-1][0] - 40, UP))           # ARCADE EASY
+    if easy: p.insert(-1, (p[-1][0] - 40, UP))  # ARCADE EASY: five stages
     f = p[-1][0] + 200
     n = 0
     while f < last:
@@ -87,7 +88,7 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["assign"] and len(sys.argv) == 3: plan = assign(sys.argv[2])
     elif sys.argv[1:] in (["vs1"], ["vs2"], ["vs1h"], ["vs2h"]):
         plan = vs(int(sys.argv[1][2]), sys.argv[1].endswith("h"))
-    elif sys.argv[1:2] == ["long"] and len(sys.argv) == 5: plan = long(*map(int, sys.argv[2:]))
+    elif sys.argv[1:2] == ["long"] and len(sys.argv) in (5, 6): plan = long(*map(int, sys.argv[2:]))
     elif sys.argv[1:] == ["practice"]: plan = practice()
     elif sys.argv[1:] in (["join1"], ["join2"]): plan = join(int(sys.argv[1][4]))
     elif sys.argv[1:] == ["inputs"]: plan = inputs()

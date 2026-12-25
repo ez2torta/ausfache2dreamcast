@@ -133,6 +133,24 @@ From the disassembly of the boot blob and the `SQWR` lines of legs `p2-roster12`
 - **isoldr carve lead (Phase 3):** lowering the literal at `0x8c06a9c0` to `0x8cff0000` would give up
   the top 64 KB, the carve senkosp uses. Not tested; free heap is not measured.
 
+## 8. Long arcade legs
+
+Seeded mashing, difficulty 1, one CPU round. DMAs aligned, one DMA site, `SERIALPOKE` 0 and ARAM
+high `0x1ffff0` in all of them.
+
+| Leg | Reached | DMAs | Highest DMA end | Main-RAM high | VRAM high |
+|---|---|---|---|---|---|
+| `p2-long9-1` (stopped by us) | Adler, NORMAL, stage 2 | 232 | `0x5074a0` | `0xf97220` | `0x786e80` |
+| `p2-long10-2` (stopped by us) | Blitztank, NORMAL, stage 3 | 216 | `0x4764a0` | `0xf99b00` | `0x786e80` |
+| `p2-long12-3` (stopped by us) | Perfecti, NORMAL | 203 | `0x4f2ca0` | `0xfa4120` | `0x792800` |
+| `p2-boss10-2` (stopped by us) | Blitztank, NORMAL, stage 5, game over | 445 | `0x4764a0` | `0xf99e40` | `0x786e80` |
+| `p2-boss12-5` | Perfecti, NORMAL, stage 6, game over; to frame 45000 | 747 | `0x4f2ca0` | `0xfa54c0` | `0x792800` |
+| `p2-easy10-2` (stopped by us) | Blitztank, ARCADE EASY cleared: five stages, ending pack loaded (skipped by our Start presses) | 548 | `0x4e9ca0` | `0xf99b00` | `0x786e80` |
+| `p2-attract` | Attract to frame 39000 | 481 | `0x4bb4a0` | `0xf9745c` | `0x786e80` |
+
+New worst peaks: main RAM `0xfa54c0` (Perfecti, about 363 KB under 16 MiB), VRAM `0x792800`
+(about 438 KB under 8 MB). `p2-boss10-2` and `p2-boss12-5` also show continues being accepted.
+
 ## Still open
 
 - See the coverage table in `../superpowers/specs/2026-12-25-phase2-instrumented-analysis-design.md`.

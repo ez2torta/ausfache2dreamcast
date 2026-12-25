@@ -10,7 +10,7 @@ for x in "$@"; do
   slot="${x%:*}"; seed="${x#*:}"
   docker/run.sh --memory 900m --cpus 2.5 -e FLYCAST_BIN=/w/flycast4naomi2dreamcast/build-linux-p2/flycast \
     -e FLYCAST_NO_SQWR=1 -e LEG_EEPROM=captures/easy.eeprom -e LEG_FRAMES="$last" -e FLYCAST_SHOT_EVERY=300 \
-    -e FLYCAST_START_AT="$(python3 scripts/press_plan.py long "$slot" "$seed" "$last")" -- \
+    -e FLYCAST_START_AT="$(python3 scripts/press_plan.py long "$slot" "$seed" "$last" ${LONG_EASY:-})" -- \
     scripts/linux_leg.sh "p2-${LONG_NAME:-long}$slot-$seed" $((last / 15 + 120)) roms/ausfache.zip -config config:rend.Resolution=240 </dev/null &
   n=$((n+1))
 done

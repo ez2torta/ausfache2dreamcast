@@ -11,8 +11,8 @@ console yet). Leg names are files under the gitignored `captures/`.
    zeroed backup-SRAM twin (`0x8cfee000`), then enters the game at `0x8c021000`.
 3. The shim (`shims/src/`) answers cart reads from the disc and turns Dreamcast controllers into the arcade I/O board's replies.
 
-Patch table: 70 entries (`scripts/build_patch_table.py`): 12 relocation words, 29 cart/G1 and 18 Maple register words,
-4 function hooks, the Maple kick pointer, 5 boot-time Maple detours, the restart jump. `scripts/test_patch_table.py` checks that no
+Patch table: 72 entries (`scripts/build_patch_table.py`): 12 relocation words, 29 cart/G1 and 18 Maple register words,
+4 function hooks, the Maple kick pointer, 5 boot-time Maple detours, the restart jump, 2 display words. `scripts/test_patch_table.py` checks that no
 cart/G1/Maple register literal of the boot program is left, except the crash-dump list.
 
 Settings are the factory ones, in free play. The kit's generator only takes 16-byte records, so
@@ -20,8 +20,8 @@ Settings are the factory ones, in free play. The kit's generator only takes 16-b
 
 ## Not in this build
 
-Pre-game menu, prefetch ring, warm boot (A+B+X+Y+Start does a cold reboot), 15 kHz video for TV cables (hooks not
-located; senkosp got no sync on a TV cable without them, so assume VGA only), custom button configuration, GDI, DreamShell.
+Pre-game menu, prefetch ring, warm boot (A+B+X+Y+Start does a cold reboot), custom button configuration, GDI,
+DreamShell. TV-cable video came after the first disc, see below.
 
 ## M1: first boot (2026-12-25)
 
@@ -45,3 +45,28 @@ All but `dc-attract` and `dc-confirm` (trace build) use the release disc without
 - Legs with `rend.Resolution=240` show horizontal stripes on the fighters. The Naomi legs do the same at that setting and
   full-resolution frames are clean, so it is the capture, not the port.
 - Not covered: a full arcade run on the disc, the arcade stick, load times, sound (null audio), a real BIOS, a console.
+
+The operator ran the first disc (md5 `0cc0a9b6...`) in their own Flycast on 2026-12-25: "funciona".
+
+## Video on TV cables (2026-12-25)
+
+Same SDK code as senkosp, so its fix applies (`../senkosp2dreamcast/docs/kb/phase6-release.md`, where a real TV and a
+real VGA monitor confirmed it; **not tried on hardware for this game**):
+
+| Word | Old value | New | Purpose |
+|---|---|---|---|
+| `0x8c03d728` | `0x8c02aa2e` (returns the monitor code the Naomi BIOS stores) | `shim_monitor_sense` | 31 kHz on VGA, 15 kHz otherwise |
+| `0x8c0abc68` | `0x8c03d60e` (SDK display init; the game passes `0x80000038`, "auto") | `shim_vid_init` | calls it, then puts the loader's raster timing back |
+
+Each old value appears once as an aligned word in the boot program. Serial legs `tv-comp2` and `tv-vga2` (`Dreamcast.Cable` 3 and 0),
+registers after the SDK's init:
+
+| Register | Composite | VGA |
+|---|---|---|
+| `FB_R_CTRL` | `00000005` | `00800005` |
+| `FB_R_SIZE` | `1413b53f` (the value senkosp's composite leg gave) | `0017753f` |
+| `SPG_CONTROL` | `00000150` (interlaced NTSC) | `00000100` |
+| `SPG_LOAD` | `020c0359`, as the loader left it | same |
+
+The picture is normal in both (`tv-comp`, `tv-vga`, 900 frames). Flycast draws a picture whatever the timing, so only a TV can confirm sync.
+Earlier `dc-*` legs ran on Flycast's default cable, composite, with the first disc still asking for 31 kHz.

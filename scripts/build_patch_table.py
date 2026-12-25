@@ -46,6 +46,8 @@ def build():
     for a, reg in MAPLE.items(): g.pool(a - BASE, 0xA05F0000 | reg, g.MAPLE_MIRROR_P2 + (reg & 0xFF), f"maple {reg:#x}")
     for a, op, fn in HOOKS: g.hook(a - BASE, op, g.sym(fn), fn)
     g.ptr(0x8C0254C0 - BASE, 0x8C02AAC2, g.sym("shim_maple_service"), "maple kick")
+    g.ptr(0x8C03D728 - BASE, 0x8C02AA2E, g.sym("shim_monitor_sense"), "monitor type -> video cable")
+    g.ptr(0x8C0ABC68 - BASE, 0x8C03D60E, g.sym("shim_vid_init"), "display init: keep the loader's raster")
     for site, a, hw in WINDOWS:
         old = b"".join(bytes.fromhex(h)[::-1] for h in hw.split())
         g.detour(a - BASE, old, g.sym(f"shim_mb_{site}_main"), f"maple boot {site}")

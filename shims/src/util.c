@@ -127,3 +127,41 @@ void shim_die(unsigned int code, unsigned int a, unsigned int b) {
     }
     for (;;) ;
 }
+
+/* ---- TV cables (boot-binary.md section 10; method and hardware verdict: senkosp docs/kb/phase6-release.md) ----
+ * The game asks the SDK for display mode 0x80000038, "auto": the SDK picks 31 or 15 kHz from a monitor code that only
+ * the Naomi BIOS fills in. Answer with the console's real cable instead. */
+static unsigned int cable_latch = 0xff;     /* >3 = not read yet; .data on purpose */
+static int cable_is_vga(void) {             /* same register sequence as KOS vid_check_cable */
+    if (cable_latch > 3u) {
+        volatile unsigned int *pctra = (volatile unsigned int *)0xff80002c;
+        *pctra = (*pctra & 0xfff0ffffu) | 0x000a0000u;
+        cable_latch = (*(volatile unsigned short *)0xff800030 >> 8) & 3u;
+    }
+    return cable_latch == 0;
+}
+int shim_monitor_sense(void) {              /* 0 = 31 kHz, 1 = 15 kHz */
+    int r = cable_is_vga() ? 0 : 1;
+    scif_puts("SENSE ->"); scif_puthex((unsigned int)r); scif_puts("\n");
+    return r;
+}
+
+/* The SDK then programs arcade-monitor timing, which sits low on a TV and makes a VGA monitor resync. Keep the raster
+ * the loader set up: SPG_HBLANK, SPG_LOAD, SPG_VBLANK, SPG_WIDTH, VO_STARTX, VO_STARTY. */
+int shim_vid_init(unsigned int mode, unsigned int b, unsigned int c, unsigned int d) {
+    static const unsigned char reg[6] = { 0xd4, 0xd8, 0xdc, 0xe0, 0xec, 0xf0 };
+    unsigned int keep[6];
+    for (int i = 0; i < 6; i++) keep[i] = *(volatile unsigned int *)(0xa05f8000u + reg[i]);
+    int r = ((int (*)(unsigned int, unsigned int, unsigned int, unsigned int))0x8c03d60e)(mode, b, c, d);
+#if SHIM_SERIAL
+    static const unsigned char show[10] = { 0x44, 0x5c, 0xd0, 0xe8, 0xd4, 0xd8, 0xdc, 0xe0, 0xec, 0xf0 };
+    for (int i = 0; i < 10; i++) {          /* the SDK's own values, and what the loader had */
+        scif_puts("VIDREG "); scif_puthex(show[i]); scif_puts(" sdk="); scif_puthex(*(volatile unsigned int *)(0xa05f8000u + show[i]));
+        if (i >= 4) { scif_puts(" loader="); scif_puthex(keep[i - 4]); }
+        scif_puts("\n");
+    }
+#endif
+    for (int i = 0; i < 6; i++) *(volatile unsigned int *)(0xa05f8000u + reg[i]) = keep[i];
+    scif_puts("VIDINIT m="); scif_puthex(mode); scif_puts(" ret="); scif_puthex((unsigned int)r); scif_puts("\n");
+    return r;
+}

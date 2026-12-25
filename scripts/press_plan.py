@@ -14,7 +14,8 @@
                               continues; ARCADE NORMAL, or ARCADE EASY with the final 1
   press_plan.py lose          1P arcade, then hands off: lose, continue screen, game over
 A leading "dc" (press_plan.py dc play 0) translates the plan for the Dreamcast disc, default pad layout:
-Weak = X, Medium = Y, Strong = B (docs/kb/input-map.md).
+Weak = X, Medium = Y, Strong = B (docs/kb/input-map.md); a "long" plan also waits 200 frames more after Start,
+because the disc reaches character select later.
 Frames were measured on ausfache legs: attract is up by 1500, character select by about 1750.
 """
 import random, sys
@@ -102,4 +103,5 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["lose"]: plan = lose()
     elif sys.argv[1:] == ["gametest"]: plan = gametest()
     else: sys.exit(__doc__)
+    if dc: plan = [(f + (200 if f > 1700 and sys.argv[1] == "long" else 0), to_dc(m)) for f, m in plan]
     print(",".join(f"{f}:{m:x}" for f, m in plan))

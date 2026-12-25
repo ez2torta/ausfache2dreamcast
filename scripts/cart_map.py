@@ -6,6 +6,7 @@ Needs captures/flat/ausfache.dat (scripts/build_flat.py).
 """
 import csv, re, struct, subprocess, sys
 IMAGE = "captures/flat/ausfache.dat"
+CD_CART_FAD = 15372     # where the CDI holds the cart image (shim_iface.h)
 AFS = {"BGM": 0x80A800, "DATA": 0x307B800}
 
 def entries():
@@ -24,7 +25,10 @@ def label(f, name, off):
     return "/".join(part[:-1] + ([stem] if part[0] in ("demo", "system") or part[1] == "cmn" else []))
 
 def reads(leg):
-    out = subprocess.run(["grep", "-aE", "^CARTDMA src", f"captures/{leg}.log"], capture_output=True, text=True).stdout
+    """(cart offset, destination, length) of each read. Dreamcast legs log disc sectors instead, without destination."""
+    out = subprocess.run(["grep", "-aE", "^(CARTDMA src|GDREAD fad)", f"captures/{leg}.log"], capture_output=True, text=True).stdout
+    if "GDREAD" in out:
+        return [((int(f, 16) - CD_CART_FAD) * 2048, 0, int(n) * 2048) for f, n in re.findall(r"fad=(\w+) secs=(\d+)", out)]
     return [tuple(int(x, 16) for x in m) for m in re.findall(r"src=(\w+) dest=(\w+) len=(\w+)", out)]
 
 def main(argv):

@@ -181,4 +181,4 @@ listing with `scripts/sh4dis.py`.
 | Restart jump target | `8c067e4c` | `8c0658e4` | `0x8dfff000` |
 
 With wait and settle replaced, the kick at `8c028898` runs unmodified on the register mirror. This table is static
-evidence; nothing has run on it yet. The video hooks senkosp needed are not located.
+evidence; nothing has run on it yet. The video hooks came later: `phase4-conversion.md`, "Video on TV cables".

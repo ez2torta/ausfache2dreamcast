@@ -17,15 +17,15 @@ repo root; setup in `docs/kb/tooling.md` §Linux dev container. Raw legs stay in
 - [x] **1. Two players.** P2 input leg, versus leg, check on screenshots, record peaks.
 - [x] **2. Losing.** Loss, continue screen, game over, return to attract. (Accepting the
   continue: add to task 3.)
-- [ ] **3. Late game.** Set difficulty 1 and one CPU round through a prepared EEPROM, then a
+- [x] **3. Late game.** Set difficulty 1 and one CPU round through a prepared EEPROM, then a
   long scripted leg. Record each stage reached. If mashing cannot get far, ask the operator
   to play one full run.
 - [x] **4. Practice mode, and P2 joining mid-match.**
-- [ ] **5. Device verdicts.** `FLYCAST_HWLOG=1` on the interpreter, in a fight and in the test
+- [x] **5. Device verdicts.** `FLYCAST_HWLOG=1` on the interpreter, in a fight and in the test
   menu; list the RTC, SCIF and watchdog addresses with their PCs.
-- [ ] **6. Cart registers beyond attract.** The `FLYCAST_RDWATCH`/`FLYCAST_WRWATCH` pair of
+- [x] **6. Cart registers beyond attract.** The `FLYCAST_RDWATCH`/`FLYCAST_WRWATCH` pair of
   leg `p2-regs-m4`, in a fight and in the test menu.
-- [ ] **7. Streaming map.** `kit/scripts/parse_cartlog.py` over the accepted legs ->
+- [x] **7. Streaming map.** `kit/scripts/parse_cartlog.py` over the accepted legs ->
   `docs/kb/cart-streaming-map.csv` and `.md`, reads mapped to AFS entries.
 - [ ] **8. Close.** Update `00-status.md`, audit against the spec's gate, start the Phase 3 spec.
 

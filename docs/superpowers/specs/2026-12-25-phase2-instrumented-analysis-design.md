@@ -49,11 +49,11 @@ anything scripting cannot reach).
 | P1 input map; settings byte map | done: `input-map.md` |
 | P2 inputs; 2P versus | done: `input-map.md`; measurements §6, two pairings |
 | Loss, continue, game over | done: §6; continues accepted: §8 |
-| Later stages, boss, ending; every stage background | done with a health-capped CPU: §8; other characters' endings running |
+| Later stages, boss, ending; every stage background | done with a health-capped CPU: §8; all 13 characters to their ending |
 | Practice mode; mid-match join by P2 | done: §6 |
-| `0x34` / ROM_OFFSETH reads during play and in the test menu | open |
-| RTC, watchdog, serial verdicts (`FLYCAST_HWLOG`), play and test menu | open; `SERIALPOKE` is 0 so far |
-| Merged streaming map as CSV (kit `parse_cartlog.py`) | done with one deviation (attract anchor), see `cart-streaming-map.md`; to refresh with the late-game legs |
+| `0x34` / ROM_OFFSETH reads during play and in the test menu | done: §9, none |
+| RTC, watchdog, serial verdicts (`FLYCAST_HWLOG`), play and test menu | done: §9 |
+| Merged streaming map as CSV (kit `parse_cartlog.py`) | done with one deviation (attract anchor), see `cart-streaming-map.md` |
 
 ## Design consequences already fixed by the data
 

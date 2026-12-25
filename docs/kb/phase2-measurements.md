@@ -151,24 +151,61 @@ high `0x1ffff0` in all of them.
 | `p2-normal10-2`, `p2-normal10-7` | Blitztank, NORMAL, stuck on stage 5 (Kanae) with unlimited continues; to frame 60000 | 999, 999 | `0x4764a0` | `0xf99b00` | `0x786e80` |
 | `p2-normal12-5` | Perfecti, NORMAL, stuck on Kanae; to frame 60000 | 967 | `0x4f2ca0` | `0xfa54c0` | `0x792800` |
 | `p2-cap10-1` (aided) | Blitztank, NORMAL cleared: final stage, ending, new record | 450 | `0x4764a0` | `0xf99e40` | `0x786e80` |
-| `p2-cap12-1` (aided, partial figures) | Perfecti, NORMAL, stage 8 or later | 485 | `0x4f2ca0` | `0xfa3be0` | `0x792800` |
-| `p2-cap0-1` (aided, partial figures) | Akatsuki, NORMAL, stage 11 or later | 435 | `0x4b5ca0` | `0xfa9b00` | `0x786e80` |
+| `p2-cap12-1` (aided) | Perfecti, NORMAL, kept losing stage 8; to frame 24000 | 585 | `0x4f2ca0` | `0xfa3be0` | `0x792800` |
+| `p2-cap0-1` (aided) | Akatsuki, NORMAL, kept losing stage 9; to frame 24000 | 503 | `0x4b5ca0` | `0xfa9b00` | `0x786e80` |
+| `p2-end*-1` (12 legs, aided + P1 refilled) | every character but Blitztank, NORMAL, to frame 18000: stage 9 or final | 375-408 | `0x5074a0` | `0xfb14e0` | `0x79b800` |
+| `p2-full*-1` (12 legs, aided + P1 refilled) | the same to frame 23400: all but Wei cleared NORMAL (ending pack read) | 451-526 | `0x5074a0` | `0xfaade0` | `0x79b800` |
+| `p2-full6-2` (aided + P1 refilled) | Wei cleared NORMAL; to frame 27000 | 593 | `0x5034a0` | `0xfa5300` | `0x797c00` |
 
 **Aided legs.** Random presses do not beat stage 5 on NORMAL, so these legs hold the CPU fighter at
-1 health (`FLYCAST_CAP`, `docker/flycast-start-at2.patch`). They prove what the late game loads and
+1 health (`FLYCAST_CAP`, `docker/flycast-start-at2.patch`). The `p2-end*` and `p2-full*` legs also refill
+P1 every frame. They prove what the late game loads and
 shows, not how it plays; fights are shorter than real ones, so their peaks are lower bounds.
 Fighter structures: `*(u32*)0x0c19630c` (P1) and `*(u32*)0x0c196e94` (P2); health at `+0x90`, its full
 value at `+0x94` (14400 for the four characters dumped: Blitztank, Akatsuki, Perfecti, Marilyn).
 
-**NORMAL route** (Blitztank): nine numbered stages, then FINAL STAGE; twelve matches. Stage 9 is two matches,
-Mycale on `stg/00` and Perfecti on `stg/12` (both labelled STAGE 9 on screen); by the count, stage 8 is
-also two, Elektrosoldat on `stg/06` and Adler on `stg/11`. The final boss is Murakumo on `stg/10`, then the
-ending pack, the "完" card, GAME OVER and the ranking's new-record screen. Losing to Perfecti sends the player
-back to Mycale (`p2-cap0-1`).
-The order of the middle opponents depends on the character.
+**NORMAL route.** Six or seven matches in a character-dependent order, then Elektrosoldat (`stg/06`) and
+Adler (`stg/11`), Mycale (`stg/00`) and Perfecti (`stg/12`), Blitztank (`stg/09`), and FINAL STAGE: Murakumo
+on `stg/10`. Characters skip their own match (Blitztank skips
+`stg/09`, Adler `stg/11`; Mycale and Perfecti skip the whole Mycale/Perfecti pair), except Elektrosoldat, who
+fights a mirror match. Murakumo ends on Mycale (`stg/00`) and Perfecti (`stg/12`) instead, after Blitztank. Stage numbers
+on screen: for Fritz, Mycale and Perfecti are both STAGE 8, Blitztank STAGE 9. After the last win come the
+ending pack, the "完" card, GAME OVER and the new-record screen. Losing to Perfecti sends the player back to
+Mycale (`p2-cap0-1`).
 
-New worst peaks: main RAM `0xfa9b00` (Akatsuki, about 345 KB under 16 MiB), VRAM `0x792800`
-(about 438 KB under 8 MB). `p2-boss10-2` and `p2-boss12-5` also show continues being accepted.
+New worst peaks: main RAM `0xfb14e0` (Perfecti, `p2-end12-1`, about 315 KB under 16 MiB), VRAM
+`0x79b800` (Marilyn, 402 KB under 8 MB). `p2-boss10-2` and `p2-boss12-5` also show continues being accepted.
+
+## 9. Devices and registers the game touches
+
+Legs `p2-hw-fight` (attract, select, a match and the next loading screen) and `p2-hw-test` (system menu,
+GAME TEST MODE, GAME ASSIGNMENTS), interpreter, `FLYCAST_HWLOG=uniq`: every distinct (PC, register) pair
+outside RAM, VRAM and sound RAM. Report: `python3 scripts/hw_report.py <leg>...`. The game runs at
+`0x8c...`/`0xac...` and the BIOS at `0x0c...`, which is how the two are told apart. Read values in these lines are
+not reliable (the log prints 0); addresses and PCs are.
+
+| Device | Verdict | Evidence |
+|---|---|---|
+| Watchdog | not used by the game | no access to `0xffc000xx` |
+| SH4 RTC | not used | no access to `0xffc800xx` |
+| AICA RTC | read only | `0xa0710000`/`04` at `8c02b6ca` and `8c06571c`/`8c065724`; same device and address on a Dreamcast |
+| SCIF | no serial traffic | one write, `0xffe80020` at `8c02cf2a`, next to the interrupt-priority writes `8c02cf12`-`24`; `SERIALPOKE` 0 in every leg |
+| Cart registers | written, never read | `0x5f7000` (ROM offset), `0x5f700c`/`7010` (DMA offset). No read of `0x5f7034` or of ROM_OFFSETH: the game does not probe for an M4 cart in play or in the test menu |
+| G1 DMA | the cart-read routine | `0x5f7404`-`7418` from `8c028428`-`8c0288b6` |
+| BIOS ROM | **data reads** | 28 KB at `0xa0060000` (`8c063a98`, `8c063ab0`) and 0x70 bytes at `0xa01ffd00` (`8c064b3e`) |
+| Backup SRAM | **read and written** | `0xa0200000`-`0xa0201ad4`, PCs `8c063108`-`8c06345c`, `8c065172`-`8c06573c`; two copies of a 0xc60-byte block at `+0x218` and `+0xe78` |
+
+The test program loaded from cart `0x400000` is a second binary at the same RAM address, with its own copies of
+these routines (for example `8c062cac`, `8c06363c`, `8c0646e2`).
+
+**Phase 3 consequences.** On a Dreamcast, `0x00000000` holds a different boot ROM and `0x00200000` is flash, not
+SRAM (fork `core/hw/holly/sb_mem.cpp`, area 0 map).
+
+- The two BIOS reads are the ones senkosp met: the 28 KB blob is copied to `0x0c018000` and *executed*,
+  and the 0x70 bytes are a boot-ROM identity check (`../senkosp2dreamcast/docs/kb/boot-binary.md`). The kit's
+  README describes the loader's slices for both.
+- The backup-SRAM writes must be redirected to RAM before the first hardware boot. They cannot be left to
+  hit the console's flash.
 
 ## Still open
 

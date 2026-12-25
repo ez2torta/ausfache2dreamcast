@@ -14,6 +14,38 @@ index 02d96365..9f115a2d 100644
  						JVS_OUT((inputs[0] & NAOMI_TEST_KEY) ? 0x80 : 0x00); // test, tilt1, tilt2, tilt3, unused, unused, unused, unused
  						LOGJVS("btns ");
  						for (int player = 0; player < buffer_in[cmdi + 1]; player++)
+diff --git a/core/hw/mem/addrspace.cpp b/core/hw/mem/addrspace.cpp
+index 8ab506fd..0240e0da 100644
+--- a/core/hw/mem/addrspace.cpp
++++ b/core/hw/mem/addrspace.cpp
+@@ -8,6 +8,8 @@
+ #include "oslib/oslib.h"
+ #include "oslib/virtmem.h"
+ #include <cassert>
++#include <cstring>
++#include <unordered_set>
+ #include <cstdlib>   // getenv (FLYCAST_HWLOG gate)
+ 
+ namespace addrspace
+@@ -128,6 +130,18 @@ static inline void cartlog_hwaccess(char rw, u32 addr, u32 val)
+ 		return;
+ 	if ((addr & 0x1c000000) == 0x0c000000)   // skip main RAM (area 3, incl P1/P2 aliases)
+ 		return;
++	// FLYCAST_HWLOG=uniq: each distinct (rw, pc, register) once, for whole-fight device inventories.
++	static const bool uniq = hwlog && strcmp(getenv("FLYCAST_HWLOG"), "uniq") == 0;
++	if (uniq) {
++		const u32 pa = addr & 0x1fffffff;
++		if ((addr >> 26) == 0x38 || (pa >= 0x04000000 && pa < 0x14000000) || (pa >= 0x00800000 && pa < 0x01000000))
++			return;                       // store queues, VRAM, main RAM, TA FIFO, sound RAM: not registers
++		static std::unordered_set<u64> seen;
++		if (!seen.insert(((u64)pc << 32 | addr) ^ (rw == 'W' ? 1ull << 63 : 0)).second)
++			return;
++		cartlog("HW%c pc=%08x addr=%08x val=%08x\n", rw, pc - 2, addr, val);
++		return;
++	}
+ 	// Collapse consecutive identical accesses (a spin logs once, not millions).
+ 	static u32 lpc = 0, laddr = 0; static char lrw = 0;
+ 	if (pc == lpc && addr == laddr && rw == lrw)
 diff --git a/core/hw/naomi/cartlog.cpp b/core/hw/naomi/cartlog.cpp
 index c435c56b..929af2ff 100644
 --- a/core/hw/naomi/cartlog.cpp
@@ -70,7 +102,7 @@ index 7039186b..71ec4ef5 100644
  
  template<bool mmu_on>
 diff --git a/core/ui/gui.cpp b/core/ui/gui.cpp
-index 3ffb94d8..c4fcf130 100644
+index 3ffb94d8..103fca52 100644
 --- a/core/ui/gui.cpp
 +++ b/core/ui/gui.cpp
 @@ -603,6 +603,15 @@ void gui_dumpFramebuffer(u32 frame)
@@ -106,7 +138,7 @@ index 3ffb94d8..c4fcf130 100644
 +	}
 +	// FLYCAST_CAP=<ptr phys hex>:<offset hex>:<max hex>[,...]: test aid that CHANGES THE GAME: every frame,
 +	// follow the pointer at that main-RAM address and lower the u32 at +offset to max, only while it looks like
-+	// a health field (next word = its full value, 5000-50000, and not below it). Wins scripted fights.
++	// a health field (next word = its full value, 5000-50000, and not below it). Wins scripted fights. A max of 0 instead refills a field that is above 0.
 +	static const char *cap = getenv("FLYCAST_CAP");
 +	for (const char *p = cap; p != nullptr; p = strchr(p, ',') ? strchr(p, ',') + 1 : nullptr) {
 +		u32 pa, off, mx;
@@ -114,7 +146,7 @@ index 3ffb94d8..c4fcf130 100644
 +		u32 at = *(u32 *)&mem_b[pa & (RAM_SIZE - 1) & ~3u];
 +		if ((at >> 24) != 0x8c || (at & 3) != 0) continue;
 +		u32 *v = (u32 *)&mem_b[(at + off) & (RAM_SIZE - 1) & ~3u];
-+		if (v[1] >= 5000 && v[1] <= 50000 && v[0] <= v[1] && v[0] > mx) v[0] = mx;
++		if (v[1] >= 5000 && v[1] <= 50000 && v[0] <= v[1] && v[0] > mx) v[0] = mx != 0 ? mx : v[1];
 +	}
  	// FLYCAST_PEEK=<phys hex>[,<phys hex>...]: log each main-RAM word whenever its value changes, per frame
  	static const char *peek = getenv("FLYCAST_PEEK");

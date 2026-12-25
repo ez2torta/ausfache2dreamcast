@@ -123,8 +123,9 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
   `build-linux-p2/`; select it with `-e FLYCAST_BIN=/w/flycast4naomi2dreamcast/build-linux-p2/flycast`.
   The same patch adds `FLYCAST_NO_SQWR=1`, which drops the `SQWR` lines (9 M in one long leg).
   Also `FLYCAST_RAMDUMPS=<prefix>:<first>:<step>:<last>` (16 MB dumps) and
-  `FLYCAST_CAP=<pointer>:<offset>:<max>` (holds a health field down; changes the game).
-  `LONG_CAP=0c196e94:90:1 LONG_NAME=cap scripts/long_legs.sh 21000 <slot>:1` clears NORMAL.
+  `FLYCAST_CAP=<pointer>:<offset>:<max>` (holds a health field down, or refills it with max 0; changes the game),
+  and `FLYCAST_HWLOG=uniq` (each distinct PC/register pair once; interpreter; read with `scripts/hw_report.py`).
+  `LONG_CAP=0c196e94:90:1,0c19630c:90:0 LONG_NAME=full scripts/long_legs.sh 27000 <slot>:1` clears NORMAL.
 - **Long legs:** `scripts/make_eeprom.py <saved.eeprom> captures/easy.eeprom 20=0 21=0`, then
   `scripts/long_legs.sh <last frame> <slot>:<seed>...`. `LEG_EEPROM` starts a leg from that file.
 - **Scripted play:** `scripts/press_plan.py` writes the press lists, `scripts/roster_sweep.sh` runs

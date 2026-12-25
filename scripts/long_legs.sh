@@ -1,7 +1,7 @@
 #!/bin/bash
 # Up to three long scripted 1P arcade legs at once, rendered at 240 lines to go easy on the CPU. Usage: scripts/long_legs.sh <last frame> <slot>:<seed>...
 # A leg still short of the last frame when its time cap hits is reported as STOPPED BEFORE.
-# LONG_CAP=0c196e94:90:1 keeps the CPU at 1 health (FLYCAST_CAP, changes the game): reaches the last stages.
+# LONG_CAP=0c196e94:90:1,0c19630c:90:0 keeps the CPU at 1 health and P1 full (FLYCAST_CAP, changes the game): reaches the last stages.
 # Needs captures/easy.eeprom (scripts/make_eeprom.py) and the build-linux-p2 fork build.
 set -uo pipefail
 cd "$(dirname "$0")/.."

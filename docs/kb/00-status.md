@@ -1,6 +1,6 @@
 # Project status
 
-**Updated:** 2026-12-25 (Phase 2 started: M4 questions answered, `phase2-measurements.md`)
+**Updated:** 2026-12-25 (Phase 2 measured; closing it waits on the operator's review, see Next step)
 
 ## What this is
 
@@ -31,7 +31,7 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 ## Phases
 
 1. **Foundation — DONE 2026-11-02** (KB, tooling records, `.dat`, boot verification)
-2. Instrumented analysis (streaming/input/memory truth; the M4 questions) — **IN PROGRESS**: 2026-12-25: M4 questions, 13-character roster, versus, loss/continue, inputs and settings map done; late game, practice and device verdicts open
+2. Instrumented analysis (streaming/input/memory truth; the M4 questions) — **IN PROGRESS**: 2026-12-25: M4 questions, 13-character roster, versus, loss/continue, inputs, settings map, practice, full arcade runs of all 13 characters, whole-cart streaming map and device verdicts done; gate review open
 3. Reverse engineering (touchpoint addresses + patch plan)
 4. Conversion (loader + shim + patch table → bootable GDI, on the kit: `../naomi-dc-port-kit` as a submodule at `kit/`, `v0.1.0`)
 5. Real-hardware testing & fit (operator + tester legs)
@@ -76,8 +76,9 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 
 ## Next step
 
-Phase 2, remaining tasks: `docs/superpowers/plans/2026-12-25-phase2-instrumented-analysis.md`
-(remaining endings, device verdicts, cart registers in play, final streaming CSV). The
-spec next to it is a draft awaiting review. Phase 3 leads: the cart-read routine at
+Phase 2 measurements are complete (`docs/superpowers/plans/2026-12-25-phase2-instrumented-analysis.md`,
+task 8 left). The operator has to review the draft spec next to it and accept or reject the attract-anchor
+deviation (`cart-streaming-map.md`). Then the Phase 3 spec. Phase 3 leads: the BIOS-ROM reads and the
+backup-SRAM writes at `0xa0200000`, which must not reach the Dreamcast's flash (`phase2-measurements.md` §9); the cart-read routine at
 `0x8c028400` takes GD-ROM FADs (`phase2-measurements.md` §3); the heap top is
 the literal at `0x8c06a9c0` (§7).

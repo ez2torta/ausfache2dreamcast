@@ -51,9 +51,12 @@ def vs(player, heavy=False):
 def long(slot, seed, last):
     rng = random.Random(seed)
     p = play(slot)[:-600]
+    p.insert(-1, (p[-1][0] - 40, UP))           # ARCADE EASY
     f = p[-1][0] + 200
+    n = 0
     while f < last:
-        if rng.random() < 0.08: p.append((f, START))
+        n += 1
+        if n % 4 == 0: p.append((f, START))     # other buttons speed the CONTINUE? countdown up
         else: p.append((f, rng.choice([A, B, C, C, B | DOWN, C | DOWN, A | RIGHT, B | RIGHT, C | RIGHT,
                                        B | LEFT, C | LEFT, RIGHT, UP | RIGHT, B | C])))
         f += 14

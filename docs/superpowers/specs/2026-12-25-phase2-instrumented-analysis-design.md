@@ -52,7 +52,7 @@ anything scripting cannot reach).
 | Practice mode; mid-match join by P2 | done: §6 |
 | `0x34` / ROM_OFFSETH reads during play and in the test menu | open |
 | RTC, watchdog, serial verdicts (`FLYCAST_HWLOG`), play and test menu | open; `SERIALPOKE` is 0 so far |
-| Merged streaming map as CSV (kit `parse_cartlog.py`) | open |
+| Merged streaming map as CSV (kit `parse_cartlog.py`) | partial: `cart-streaming-map.md`; per-file map done, kit CSV waits on the attract anchor |
 
 ## Design consequences already fixed by the data
 

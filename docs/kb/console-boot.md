@@ -41,3 +41,16 @@ Setup read from the video: GDEMU 5.15.0, openMenu 1.7.3-ateam, VGA, region 110, 
 
 So the disc images, the clone and the menu are not the problem, and the loader runs to its last step: **the hang is after the hand-off to the game.** The game GDI
 discs are not in the video. Cause not established. Flycast does not show it; things it does not model, such as the operand cache, are candidates only.
+
+### Cause of the hang, found on an emulator that models the cache (2026-12-25)
+
+Every earlier run used Flycast's default build, which has no SH-4 caches. Built with `-DSTRICT_MODE` (`core/build.h`; instruction and operand cache in `core/hw/sh4/sh4_cache.h`)
+and run with `config:Dynarec.Enabled=no`, the console discs stop on the same screen as on the console ("NOW LOADING / 7 READY"). The hand-off stub read its copy records from RAM
+and found them not written (first length 0), so it jumped to the game without having copied it: the records were still only in the operand cache.
+
+The loader wrote them back with KOS `dcache_purge_range`, which above 39936 bytes purges the whole cache through a dummy buffer (KOS `arch/cache.h`, `arch_dcache_purge_all`). Why that
+left them unwritten is not established (candidates: the inline asm has no "memory" clobber, so the compiler may move stores past it; or the emulator's `movca.l` path).
+Fix: `write_back()` in `loader/main.c`, one `ocbp` per line with a memory clobber. With it the debug disc runs past the hand-off on the same emulator build.
+**Not yet verified on a console.**
+
+The emulator build and how to run it: `tooling.md`.

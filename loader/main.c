@@ -58,6 +58,13 @@ static void apply_patches(uint8 *img) {
     }
 }
 
+/* Everything the stub reads goes to RAM, one line at a time. Not dcache_purge_range: above 39936 bytes KOS
+ * purges "the whole cache" through a dummy buffer, and with that the copy records were still not in RAM when
+ * the stub read them (cache-emulating Flycast, docs/kb/console-boot.md). "memory": no store may move past. */
+static void write_back(uint32 from, uint32 to) {
+    for (from &= ~31u; from < to; from += 32) __asm__ volatile("ocbp @%0" : : "r"(from) : "memory");
+}
+
 int main(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     vid_clear(0, 0, 40);
@@ -123,7 +130,7 @@ int main(void) {
     debug_hold();
 
     /* the stub reads through P2 and then invalidates the caches: write everything back first */
-    dcache_purge_range(STAGING_ADDR, STAGE_ZERO + SRAM_TWIN_LEN - STAGING_ADDR);
+    write_back(STAGING_ADDR, STAGE_ZERO + SRAM_TWIN_LEN);
     irq_disable();
     *(volatile uint32 *)0xff000010 = 0;                     /* MMU off */
     *(volatile uint32 *)0xa05f8008 = 3; (void)*(volatile uint32 *)0xa05f8008;   /* TA/PVR reset */

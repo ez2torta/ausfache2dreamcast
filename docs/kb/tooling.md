@@ -171,3 +171,11 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
   every vblank, both with emulated time; `FLYCAST_SPGLOAD=<old>:<new>` replaces a video timing the game programs.
   `FLYCAST_PCMOUT=<file>` writes the mixed sound (raw 44.1 kHz stereo).
 - **Quick disassembly:** `docker/run.sh -- python3 scripts/sh4dis.py 8c0287a2-8c028804`.
+
+## Flycast with the SH-4 caches modelled (2026-12-25)
+
+In the fork: `cmake -S . -B build-linux-strict -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_VULKAN=OFF -DUSE_BREAKPAD=OFF -DUSE_DISCORD=OFF -DUSE_LUA=OFF -DCMAKE_CXX_FLAGS=-DSTRICT_MODE -DCMAKE_C_FLAGS=-DSTRICT_MODE`,
+then `cmake --build build-linux-strict -j4` (inside `docker/run.sh`). Run with `-config config:Dynarec.Enabled=no` (interpreter only; several times slower).
+**Run every disc through it before it goes to a console.** Local debug options added to the fork (`docker/flycast-start-at2.patch`): `FLYCAST_RING=1` (last 64 instructions at the first exception),
+`FLYCAST_RAMFILL=1` (main RAM starts as noise), `FLYCAST_BSCLOG=1` (bus and clock register writes).
+`FLYCAST_PRESS_MS` only works when `FLYCAST_SHOT_RAWFB` is also set.

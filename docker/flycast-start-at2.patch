@@ -196,11 +196,50 @@ index 90948c69..890a0f72 100755
  			cartlog_fpstat_vblank();   // Phase 7 T15: FPSTAT line every 60 vblanks
  
  			u64 now = getTimeMs();
+diff --git a/core/hw/sh4/interpr/sh4_interpreter.cpp b/core/hw/sh4/interpr/sh4_interpreter.cpp
+index 10c1cd0b..608dacf2 100644
+--- a/core/hw/sh4/interpr/sh4_interpreter.cpp
++++ b/core/hw/sh4/interpr/sh4_interpreter.cpp
+@@ -117,6 +117,9 @@ static void cartlog_iocheck(u32 pc)
+ 			ReadMem32_nommu(0x8c1c9774), ReadMem32_nommu(0x8c0d541c), ReadMem32_nommu(0x8c127b0c));
+ }
+ 
++// port debug: last instructions executed, printed with the first exceptions
++u32 portRingPc[64]; u16 portRingOp[64]; u32 portRingN;
++
+ u16 Sh4Interpreter::ReadNexOp()
+ {
+ 	u32 addr = ctx->pc;
+@@ -129,7 +132,23 @@ u16 Sh4Interpreter::ReadNexOp()
+ 
+ 	ctx->pc = addr + 2;
+ 
+-	return IReadMem16(addr);
++	const u32 at = ctx->pc - 2;
++	// port debug: what the hand-off stub finds in RAM (not in the cache) when it starts and when it leaves
++	if (at >= 0xace00000 && at < 0xacf00000 && getenv("FLYCAST_RING")) {
++		static int seen;
++		if (seen == 0) {
++			seen = 1;
++			const u32 *rec = (const u32 *)&mem_b[ctx->r[4] & 0xffffff];
++			for (int i = 0; i < 6; i++)
++				NOTICE_LOG(SH4, "STUB in pc=%08x r4=%08x rec%d src=%08x dst=%08x len=%x srcword=%08x", at, ctx->r[4], i,
++						rec[i * 3], rec[i * 3 + 1], rec[i * 3 + 2], *(u32 *)&mem_b[rec[i * 3] & 0xfffffc]);
++		}
++		if (IReadMem16(addr) == 0x452b) // jmp @r5
++			NOTICE_LOG(SH4, "STUB out r5=%08x ram=%08x %08x", ctx->r[5], *(u32 *)&mem_b[ctx->r[5] & 0xffffff], *(u32 *)&mem_b[(ctx->r[5] + 4) & 0xffffff]);
++	}
++	const u16 op = IReadMem16(addr);
++	portRingPc[portRingN & 63] = at; portRingOp[portRingN++ & 63] = op;
++	return op;
+ }
+ 
+ void Sh4Interpreter::Run()
 diff --git a/core/hw/sh4/sh4_interrupts.cpp b/core/hw/sh4/sh4_interrupts.cpp
-index b6263cc1..06f247ea 100644
+index b6263cc1..d7625bbd 100644
 --- a/core/hw/sh4/sh4_interrupts.cpp
 +++ b/core/hw/sh4/sh4_interrupts.cpp
-@@ -200,6 +200,10 @@ void Do_Exception(u32 epc, Sh4ExceptionCode expEvn)
+@@ -200,6 +200,16 @@ void Do_Exception(u32 epc, Sh4ExceptionCode expEvn)
  {
  	assert((expEvn >= Sh4Ex_TlbMissRead && expEvn <= Sh4Ex_SlotIllegalInstr)
  			|| expEvn == Sh4Ex_FpuDisabled || expEvn == Sh4Ex_SlotFpuDisabled || expEvn == Sh4Ex_UserBreak);
@@ -208,14 +247,38 @@ index b6263cc1..06f247ea 100644
 +	if (excLogged < 24 && ++excLogged)
 +		NOTICE_LOG(SH4, "EXC evn=%03x epc=%08x pr=%08x tea=%08x r0=%08x r1=%08x r4=%08x r5=%08x r15=%08x", expEvn, epc, Sh4cntx.pr, CCN_TEA,
 +				Sh4cntx.r[0], Sh4cntx.r[1], Sh4cntx.r[4], Sh4cntx.r[5], Sh4cntx.r[15]);
++	if (excLogged == 1 && getenv("FLYCAST_RING"))
++	{
++		extern u32 portRingPc[64]; extern u16 portRingOp[64]; extern u32 portRingN;
++		for (u32 i = portRingN - 64; i != portRingN; i++)
++			NOTICE_LOG(SH4, "RING pc=%08x op=%04x", portRingPc[i & 63], portRingOp[i & 63]);
++	}
  	if (Sh4cntx.sr.BL != 0)
  	{
  		// which exception, where, inside what (spc/ssr = the exception or interrupt being handled)
 diff --git a/core/hw/sh4/sh4_mem.cpp b/core/hw/sh4/sh4_mem.cpp
-index 1abea0a7..2d80c60d 100644
+index 1abea0a7..738cae27 100644
 --- a/core/hw/sh4/sh4_mem.cpp
 +++ b/core/hw/sh4/sh4_mem.cpp
-@@ -268,7 +268,7 @@ void WriteMemBlock_nommu_sq(u32 dst, const SQBuffer *src)
+@@ -188,6 +188,17 @@ void mem_Reset(bool hard)
+ 	//mem is reset on hard restart (power on), not soft reset
+ 	if (hard)
+ 		mem_b.zero();
++	// port debug: a real console does not power up with zeroed RAM
++	if (hard && getenv("FLYCAST_RAMFILL") != nullptr)
++	{
++		u32 x = 0x2545f491;
++		for (u32 i = 0; i < RAM_SIZE; i += 4)
++		{
++			x ^= x << 13; x ^= x >> 17; x ^= x << 5;
++			*(u32 *)&mem_b[i] = x;
++		}
++		NOTICE_LOG(MEMORY, "RAMFILL: main RAM filled with noise");
++	}
+ 
+ 	//Reset registers
+ 	sh4_area0_Reset(hard);
+@@ -268,7 +279,7 @@ void WriteMemBlock_nommu_sq(u32 dst, const SQBuffer *src)
  		if ((pa >= 0x0cb80000 && pa < 0x0cb80040) ||
  			(pa >= 0x0c0cf240 && pa < 0x0c0cf260) ||
  			(pa >= 0x0cb54540 && pa < 0x0cb54580))
@@ -224,6 +287,35 @@ index 1abea0a7..2d80c60d 100644
  					*(const u32 *)&src->data[0], *(const u32 *)&src->data[4]);
  	}
  	// destination address is 32-byte aligned
+diff --git a/core/hw/sh4/sh4_mmr.cpp b/core/hw/sh4/sh4_mmr.cpp
+index 69c7b006..04a06c70 100644
+--- a/core/hw/sh4/sh4_mmr.cpp
++++ b/core/hw/sh4/sh4_mmr.cpp
+@@ -495,13 +495,16 @@ void DYNACALL WriteMem_p4mmr(u32 addr, T data)
+ 		return;
+ 
+ 	case A7_REG_HASH(BSC_BASE_addr):
++		if (getenv("FLYCAST_BSCLOG")) NOTICE_LOG(SH4, "BSCLOG BSC %08x = %08x sz=%d pc=%08x", addr, (u32)data, (int)sizeof(T), Sh4cntx.pc);
+ 		bsc.write(addr, data);
+ 		return;
+ 	case A7_REG_HASH(BSC_SDMR2_addr):
++		if (getenv("FLYCAST_BSCLOG")) NOTICE_LOG(SH4, "BSCLOG SDMR2 %08x = %08x sz=%d pc=%08x", addr, (u32)data, (int)sizeof(T), Sh4cntx.pc);
+ 		//dram settings 2 / write only
+ 		return;
+ 
+ 	case A7_REG_HASH(BSC_SDMR3_addr):
++		if (getenv("FLYCAST_BSCLOG")) NOTICE_LOG(SH4, "BSCLOG SDMR3 %08x = %08x sz=%d pc=%08x", addr, (u32)data, (int)sizeof(T), Sh4cntx.pc);
+ 		//dram settings 3 / write only
+ 		return;
+ 
+@@ -510,6 +513,7 @@ void DYNACALL WriteMem_p4mmr(u32 addr, T data)
+ 		return;
+ 
+ 	case A7_REG_HASH(CPG_BASE_addr):
++		if (getenv("FLYCAST_BSCLOG")) NOTICE_LOG(SH4, "BSCLOG CPG %08x = %08x sz=%d pc=%08x", addr, (u32)data, (int)sizeof(T), Sh4cntx.pc);
+ 		cpg.write(addr, data);
+ 		return;
+ 
 diff --git a/core/hw/sh4/storeq.cpp b/core/hw/sh4/storeq.cpp
 index 7039186b..71ec4ef5 100644
 --- a/core/hw/sh4/storeq.cpp

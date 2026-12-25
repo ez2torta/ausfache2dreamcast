@@ -89,13 +89,14 @@ index 8ab506fd..0240e0da 100644
  	static u32 lpc = 0, laddr = 0; static char lrw = 0;
  	if (pc == lpc && addr == laddr && rw == lrw)
 diff --git a/core/hw/naomi/cartlog.cpp b/core/hw/naomi/cartlog.cpp
-index c435c56b..ed0c55ca 100644
+index c435c56b..36cb3315 100644
 --- a/core/hw/naomi/cartlog.cpp
 +++ b/core/hw/naomi/cartlog.cpp
-@@ -1,11 +1,19 @@
+@@ -1,11 +1,20 @@
  // core/hw/naomi/cartlog.cpp
  // Phase 2 instrumentation (Cleopatra Naomi->DC port). Not upstream.
  #include "cartlog.h"
++#include "hw/sh4/sh4_mem.h"
 +#include "hw/sh4/sh4_core.h"
 +#include "hw/sh4/sh4_mmr.h"
  #include <cstdio>
@@ -112,13 +113,28 @@ index c435c56b..ed0c55ca 100644
  bool cartlog_enabled()
  {
  	static const bool on = getenv("FLYCAST_CARTLOG") != nullptr;
-@@ -54,6 +62,9 @@ void cartlog_fpstat_vblank()
+@@ -54,6 +63,24 @@ void cartlog_fpstat_vblank()
  {
  	if (!cartlog_enabled())
  		return;
 +	static const bool pcs = getenv("FLYCAST_PCS") != nullptr;	// PC once per vblank
 +	if (pcs)
 +		cartlog("PCS pc=%08x pr=%08x sr=%08x r15=%08x intevt=%03x tstr=%x tcr0=%x ipra=%04x\n", Sh4cntx.pc, Sh4cntx.pr, Sh4cntx.sr.getFull(), Sh4cntx.r[15], CCN_INTEVT, TMU_TSTR, TMU_TCR(0), INTC_IPRA.reg_data);
++	static const char *watch = getenv("FLYCAST_WATCH");	// <hex addr>,...: log main-memory words that changed since the last vblank
++	if (watch != nullptr)
++	{
++		static u32 seen[64];
++		int k = 0;
++		for (const char *p = watch; *p && k < 64; k++)
++		{
++			char *e;
++			u32 a = strtoul(p, &e, 16), v = *(u32 *)GetMemPtr(a & ~3u, 4);
++			if (v != seen[k])
++				cartlog("WATCH vbl=%u %08x %08x->%08x pc=%08x pr=%08x\n", fpstat_vbl, a, seen[k], v, Sh4cntx.pc, Sh4cntx.pr);
++			seen[k] = v;
++			p = *e ? e + 1 : e;
++		}
++	}
  	if ((++fpstat_vbl % 60) != 0)
  		return;
  	cartlog("FPSTAT vbl=%u rnd=%u\n", fpstat_vbl, fpstat_rnd);
@@ -221,6 +237,26 @@ index 7039186b..71ec4ef5 100644
  }
  
  template<bool mmu_on>
+diff --git a/core/reios/reios.cpp b/core/reios/reios.cpp
+index 0ecde799..833a6eee 100644
+--- a/core/reios/reios.cpp
++++ b/core/reios/reios.cpp
+@@ -638,6 +638,15 @@ static void reios_boot()
+ {
+ 	NOTICE_LOG(REIOS, "-----------------");
+ 	NOTICE_LOG(REIOS, "REIOS: Booting up");
++	{	// FLYCAST_REBOOT_DUMP=<file>: main memory as it was when the BIOS was entered
++		const char *dump = getenv("FLYCAST_REBOOT_DUMP");
++		static int boots;
++		if (dump != nullptr && boots++ == 1)
++			if (FILE *f = fopen(dump, "wb")) { fwrite(GetMemPtr(0x8C000000, 0), 1, 16 * 1024 * 1024, f); fclose(f); }
++	}
++	NOTICE_LOG(REIOS, "REIOS from pr=%08x r0=%08x r1=%08x r4=%08x r8=%08x r14=%08x r15=%08x sr=%08x", p_sh4rcb->cntx.pr, p_sh4rcb->cntx.r[0], p_sh4rcb->cntx.r[1],
++			p_sh4rcb->cntx.r[4], p_sh4rcb->cntx.r[8], p_sh4rcb->cntx.r[14], p_sh4rcb->cntx.r[15], p_sh4rcb->cntx.sr.getFull());
++	if (p_sh4rcb->cntx.r[15] >> 24 == 0x0c) for (int i = 0; i < 48; i++) NOTICE_LOG(REIOS, "STACK +%02x %08x", i * 4, ReadMem32(p_sh4rcb->cntx.r[15] + i * 4));
+ 	NOTICE_LOG(REIOS, "-----------------");
+ 	//setup syscalls
+ 	//find boot file
 diff --git a/core/rend/TexCache.cpp b/core/rend/TexCache.cpp
 index 1ee1b025..65ff1018 100644
 --- a/core/rend/TexCache.cpp

@@ -89,10 +89,17 @@ index 8ab506fd..0240e0da 100644
  	static u32 lpc = 0, laddr = 0; static char lrw = 0;
  	if (pc == lpc && addr == laddr && rw == lrw)
 diff --git a/core/hw/naomi/cartlog.cpp b/core/hw/naomi/cartlog.cpp
-index c435c56b..929af2ff 100644
+index c435c56b..ed0c55ca 100644
 --- a/core/hw/naomi/cartlog.cpp
 +++ b/core/hw/naomi/cartlog.cpp
-@@ -6,6 +6,12 @@
+@@ -1,11 +1,19 @@
+ // core/hw/naomi/cartlog.cpp
+ // Phase 2 instrumentation (Cleopatra Naomi->DC port). Not upstream.
+ #include "cartlog.h"
++#include "hw/sh4/sh4_core.h"
++#include "hw/sh4/sh4_mmr.h"
+ #include <cstdio>
+ #include <cstdlib>
  #include <cstdarg>
  #include <cstdint>
  
@@ -105,6 +112,16 @@ index c435c56b..929af2ff 100644
  bool cartlog_enabled()
  {
  	static const bool on = getenv("FLYCAST_CARTLOG") != nullptr;
+@@ -54,6 +62,9 @@ void cartlog_fpstat_vblank()
+ {
+ 	if (!cartlog_enabled())
+ 		return;
++	static const bool pcs = getenv("FLYCAST_PCS") != nullptr;	// PC once per vblank
++	if (pcs)
++		cartlog("PCS pc=%08x pr=%08x sr=%08x r15=%08x intevt=%03x tstr=%x tcr0=%x ipra=%04x\n", Sh4cntx.pc, Sh4cntx.pr, Sh4cntx.sr.getFull(), Sh4cntx.r[15], CCN_INTEVT, TMU_TSTR, TMU_TCR(0), INTC_IPRA.reg_data);
+ 	if ((++fpstat_vbl % 60) != 0)
+ 		return;
+ 	cartlog("FPSTAT vbl=%u rnd=%u\n", fpstat_vbl, fpstat_rnd);
 diff --git a/core/hw/naomi/cartlog.h b/core/hw/naomi/cartlog.h
 index 7e31c757..31952c5f 100644
 --- a/core/hw/naomi/cartlog.h
@@ -163,6 +180,21 @@ index 90948c69..890a0f72 100755
  			cartlog_fpstat_vblank();   // Phase 7 T15: FPSTAT line every 60 vblanks
  
  			u64 now = getTimeMs();
+diff --git a/core/hw/sh4/sh4_interrupts.cpp b/core/hw/sh4/sh4_interrupts.cpp
+index b6263cc1..06f247ea 100644
+--- a/core/hw/sh4/sh4_interrupts.cpp
++++ b/core/hw/sh4/sh4_interrupts.cpp
+@@ -200,6 +200,10 @@ void Do_Exception(u32 epc, Sh4ExceptionCode expEvn)
+ {
+ 	assert((expEvn >= Sh4Ex_TlbMissRead && expEvn <= Sh4Ex_SlotIllegalInstr)
+ 			|| expEvn == Sh4Ex_FpuDisabled || expEvn == Sh4Ex_SlotFpuDisabled || expEvn == Sh4Ex_UserBreak);
++	static int excLogged;
++	if (excLogged < 24 && ++excLogged)
++		NOTICE_LOG(SH4, "EXC evn=%03x epc=%08x pr=%08x tea=%08x r0=%08x r1=%08x r4=%08x r5=%08x r15=%08x", expEvn, epc, Sh4cntx.pr, CCN_TEA,
++				Sh4cntx.r[0], Sh4cntx.r[1], Sh4cntx.r[4], Sh4cntx.r[5], Sh4cntx.r[15]);
+ 	if (Sh4cntx.sr.BL != 0)
+ 	{
+ 		// which exception, where, inside what (spc/ssr = the exception or interrupt being handled)
 diff --git a/core/hw/sh4/sh4_mem.cpp b/core/hw/sh4/sh4_mem.cpp
 index 1abea0a7..2d80c60d 100644
 --- a/core/hw/sh4/sh4_mem.cpp
@@ -189,6 +221,32 @@ index 7039186b..71ec4ef5 100644
  }
  
  template<bool mmu_on>
+diff --git a/core/rend/TexCache.cpp b/core/rend/TexCache.cpp
+index 1ee1b025..65ff1018 100644
+--- a/core/rend/TexCache.cpp
++++ b/core/rend/TexCache.cpp
+@@ -15,6 +15,8 @@
+     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ #include "TexCache.h"
++#include <set>
++#include <cstdlib>
+ #include "xbrz/xbrz.h"
+ #include "hw/pvr/pvr_mem.h"
+ #include "hw/mem/addrspace.h"
+@@ -485,6 +487,12 @@ bool BaseTextureCacheData::Update()
+ 			stride = width;
+ 	}
+ 
++	{	// FLYCAST_TEXLOG: every distinct texture placement, once
++		static const bool on = getenv("FLYCAST_TEXLOG") != nullptr;
++		static std::set<u64> seen;
++		if (on && seen.insert(((u64)startAddress << 32) | size).second)
++			NOTICE_LOG(RENDERER, "TEX %08x %08x size=%x %dx%d fmt=%d vq=%d mip=%d scan=%d stride=%d", startAddress, startAddress + size, size, width, height, tcw.PixelFmt, tcw.VQ_Comp, tcw.MipMapped, tcw.ScanOrder, tcw.StrideSel);
++	}
+ 	u32 heightLimit = height;
+ 	const u32 originalSize = size;
+ 	if (startAddress > VRAM_SIZE || mmStartAddress + size > VRAM_SIZE)
 diff --git a/core/ui/gui.cpp b/core/ui/gui.cpp
 index 3ffb94d8..78927c65 100644
 --- a/core/ui/gui.cpp

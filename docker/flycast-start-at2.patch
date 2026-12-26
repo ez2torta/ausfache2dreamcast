@@ -15,6 +15,20 @@ index 120cd881..2a44bbcf 100644
  	Buffer[writePtr].r = r * config::AudioVolume.dbPower();
  	Buffer[writePtr].l = l * config::AudioVolume.dbPower();
  
+diff --git a/core/hw/aica/aica_mem.cpp b/core/hw/aica/aica_mem.cpp
+index 0f25ab91..f100f5b0 100644
+--- a/core/hw/aica/aica_mem.cpp
++++ b/core/hw/aica/aica_mem.cpp
+@@ -83,6 +83,9 @@ template u32 readRegInternal<u32>(u32 addr);
+ 
+ static void writeCommonReg8(u32 reg, u8 data)
+ {
++	// port debug: the sound memory size bit (8 MB) must stay clear on a retail console
++	if (reg == 0x2801 && (data & 2) && getenv("FLYCAST_BSCLOG"))
++		NOTICE_LOG(AICA, "BSCLOG MEM8MB set (8 MB sound memory)");
+ 	WriteMemArr(aica_reg, reg, data);
+ 	if (reg == 0x2804 || reg == 0x2805)
+ 	{
 diff --git a/core/hw/aica/sgc_if.cpp b/core/hw/aica/sgc_if.cpp
 index 9771330d..e6b1462f 100755
 --- a/core/hw/aica/sgc_if.cpp

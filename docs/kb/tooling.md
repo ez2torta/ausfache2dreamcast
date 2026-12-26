@@ -177,5 +177,5 @@ Siblings are public clones of `github.com/CaptainKoffski/*` next to this repo;
 In the fork: `cmake -S . -B build-linux-strict -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_VULKAN=OFF -DUSE_BREAKPAD=OFF -DUSE_DISCORD=OFF -DUSE_LUA=OFF -DCMAKE_CXX_FLAGS=-DSTRICT_MODE -DCMAKE_C_FLAGS=-DSTRICT_MODE`,
 then `cmake --build build-linux-strict -j4` (inside `docker/run.sh`). Run with `-config config:Dynarec.Enabled=no` (interpreter only; several times slower).
 **Run every disc through it before it goes to a console.** Local debug options added to the fork (`docker/flycast-start-at2.patch`): `FLYCAST_RING=1` (last 64 instructions at the first exception),
-`FLYCAST_RAMFILL=1` (main RAM starts as noise), `FLYCAST_BSCLOG=1` (bus and clock register writes).
+`FLYCAST_RAMFILL=1` (main RAM starts as noise), `FLYCAST_BSCLOG=1` (bus and clock register writes, and the AICA 8 MB sound memory bit: it must never be set).
 `FLYCAST_PRESS_MS` only works when `FLYCAST_SHOT_RAWFB` is also set.

@@ -1,6 +1,6 @@
 # Project status
 
-**Updated:** 2026-12-25 (Phases 2 and 3 closed; Phase 4: CDI playable in the emulator, with menu)
+**Updated:** 2026-12-26 (CDI runs on a real console)
 
 ## What this is
 
@@ -76,9 +76,4 @@ from a disc via a custom loader. Charter + Phase 1 spec:
 
 ## Next step
 
-**Console, 2026-12-25:** the check discs start; the game hangs after the hand-off (`console-boot.md`). Next: find where it stops.
-
-Phase 4, `docs/superpowers/plans/2026-12-25-phase4-conversion.md`: finish the Dreamcast toolchain image, then the shim
-address map and the first bootable CDI. **No disc image exists yet.** The hook points are in `boot-binary.md` §10.
-The operator can review the draft Phase 4 spec next to the plan, and must supply `[GDI] Dolphin Blue.7z` if a GDI is
-wanted (the CDI does not need it).
+**2026-12-26: boots and runs on a real console** (`console-boot.md`). What is left to finish the port: `docs/superpowers/plans/2026-12-26-pendientes.md`.

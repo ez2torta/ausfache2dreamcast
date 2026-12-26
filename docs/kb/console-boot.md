@@ -54,3 +54,7 @@ Fix: `write_back()` in `loader/main.c`, one `ocbp` per line with a memory clobbe
 **Not yet verified on a console.**
 
 The emulator build and how to run it: `tooling.md`.
+
+### Verified on the console (2026-12-26)
+
+Operator, GDEMU 5.15.0, openMenu 1.7.3, VGA: "el akatsuki funciono hermoso". Modes and duration tried are not recorded. What is left: `../superpowers/plans/2026-12-26-pendientes.md`.

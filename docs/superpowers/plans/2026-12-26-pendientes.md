@@ -22,9 +22,9 @@ botones configurables. Falta saber qué modos y cuánto rato se probaron.
 
 ## 2. Programar
 
-- [ ] Guardar ajustes y botones. Hoy se pierden al apagar y el port no escribe en la VMU. **Decisión pendiente:** guardarlos o dejarlo así.
+- [ ] Guardar ajustes y botones. Hoy se pierden al apagar y el port no escribe en la VMU. **Aplazado** por el operador (2026-12-26).
 - [ ] Precarga de datos (*prefetch*), solo si en el punto 1 se notan cargas.
-- [ ] DreamShell (SD por puerto serie): la definición de terminado lo exige; necesita reservar memoria y el driver GD de doble vía. **Decisión pendiente:** incluirlo o no.
+- [ ] DreamShell (SD por puerto serie): la definición de terminado lo exige; necesita reservar memoria y el driver GD de doble vía. **Aplazado** por el operador (2026-12-26).
 - [ ] Vuelta al menú previo sin reiniciar la consola (opcional).
 - [ ] Llevar a `scripts/` la prueba con caché emulada (hoy son scripts locales en `captures/`), para que cada disco pase por ella (`docs/kb/tooling.md`).
 
